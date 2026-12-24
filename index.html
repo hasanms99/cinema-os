@@ -783,8 +783,8 @@ window.addEventListener('unhandledrejection', function(e){
 /* ============ CONSTANTS ============ */
 const STORAGE_KEY='cinemaOS_v32';
 const THEME_KEY='cinemaOS_theme_v32';
-const SHARED_DB_URL='';
-const SHARED_DB_KEY='';
+const SHARED_DB_URL='https://gvbqsmqttknrouqdopch.supabase.co';
+const SHARED_DB_KEY='sb_publishable_k_mfZe0xTqAm9XHMBNW5gw_8Hr1XvlB';
 const SHARED_DB_TABLE='shared_profiles';
 const THEMES=['navy','blue','purple','crimson','teal','graphite','yellow','green','rose','light'];
 const STATUS_L={plan:'در برنامه',downloaded:'دانلود شده',watching:'در حال تماشا',completed:'تماشا شده'};
@@ -1000,7 +1000,8 @@ function applyCloudProfiles(remote){
   return before!==JSON.stringify(state.profiles);
 }
 async function syncCloudProfiles(){
-  if(!cloudConfigured()||cloudBusy) return;
+  if(!cloudConfigured()) return;
+  if(cloudBusy){ cloudPending=true; return; }
   cloudBusy=true;
   try{
     setCloudStatus('در حال همگام‌سازی…');
@@ -2786,10 +2787,10 @@ async function init(){
     renderLibrary();
   }));
 
-  await connectSharedProfiles();
   initNav();
   renderCurrentPage();
   updateCounts();
+  connectSharedProfiles();
 }
 
 if(document.readyState==='loading'){

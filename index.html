@@ -655,7 +655,7 @@ img{max-width:100%}
 
       <section class="page" id="page-friends">
         <div class="section-head">
-          <div><span class="kicker">FRIENDS</span><h2>رفقا</h2><p>مقایسه‌ی آرشیو و عادت‌های تماشای پروفایل‌های این دستگاه</p></div>
+          <div><span class="kicker">FRIENDS</span><h2>رفقا</h2><p>مقایسه‌ی آرشیو و عادت‌های تماشا در فضای مشترک</p><small id="friendsSyncStatus" style="color:var(--muted)"></small></div>
           <button class="btn btn-gold" id="friendsManageProfiles"><i class="fas fa-users"></i> مدیریت پروفایل‌ها</button>
         </div>
         <div id="friendsContent"></div>
@@ -783,6 +783,9 @@ window.addEventListener('unhandledrejection', function(e){
 /* ============ CONSTANTS ============ */
 const STORAGE_KEY='cinemaOS_v32';
 const THEME_KEY='cinemaOS_theme_v32';
+const SHARED_DB_URL='';
+const SHARED_DB_KEY='';
+const SHARED_DB_TABLE='shared_profiles';
 const THEMES=['navy','blue','purple','crimson','teal','graphite','yellow','green','rose','light'];
 const STATUS_L={plan:'در برنامه',downloaded:'دانلود شده',watching:'در حال تماشا',completed:'تماشا شده'};
 const TYPE_L={movie:'فیلم',series:'سریال'};
@@ -808,6 +811,13 @@ function defaultState(){
 }
 let state=loadState();
 let historyStack=[]; let futureStack=[];
+let cloudProfiles={};
+let cloudReady=false;
+let cloudBusy=false;
+let cloudPending=false;
+let cloudTimer=null;
+let cloudPollTimer=null;
+let applyingCloudState=false;
 
 function normalizeMovie(raw,index){
   const x=raw&&typeof raw==='object'?raw:{};
@@ -887,6 +897,167 @@ function loadState(){
 function saveState(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch(e){ toast('حافظه پر است','warn'); }
+  if(!applyingCloudState) scheduleCloudSync();
+}
+function cloudConfigured(){ return !!(SHARED_DB_URL&&SHARED_DB_KEY); }
+function setCloudStatus(message){
+  const el=$('#friendsSyncStatus');
+  if(el) el.textContent=message;
+}
+function cloudSnapshot(profiles){ return JSON.parse(JSON.stringify(profiles||{})); }
+function mergeInitialProfiles(localProfiles,remoteProfiles){
+  const merged=cloudSnapshot(remoteProfiles);
+  Object.entries(localProfiles||{}).forEach(([id,local])=>{
+    if(!merged[id]){ merged[id]=local; return; }
+    const remote=merged[id];
+    ['movies','collections','lists','watchHistory'].forEach(key=>{
+      const items=[...(Array.isArray(remote[key])?remote[key]:[])];
+      const seen=new Set(items.map(item=>item&&item.id).filter(Boolean));
+      (Array.isArray(local[key])?local[key]:[]).forEach(item=>{
+        if(!item||!item.id||!seen.has(item.id)){ items.push(item); if(item&&item.id) seen.add(item.id); }
+      });
+      remote[key]=items;
+    });
+  });
+  return merged;
+}
+function cloudProfileUrl(query){
+  const url=SHARED_DB_URL.replace(/\/+$/,'')+'/rest/v1/'+SHARED_DB_TABLE;
+  return query?url+'?'+query:url;
+}
+async function cloudRequest(url,options={}){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+    const response=await fetch(url,{
+      ...options,
+      signal:controller.signal,
+      headers:{
+        apikey:SHARED_DB_KEY,
+        Authorization:'Bearer '+SHARED_DB_KEY,
+        ...(options.body?{'Content-Type':'application/json'}:{}),
+        ...(options.headers||{})
+      }
+    });
+    if(!response.ok) throw new Error('Shared database returned HTTP '+response.status);
+    const body=await response.text();
+    return body?JSON.parse(body):null;
+  }finally{ clearTimeout(timeout); }
+}
+async function fetchCloudProfiles(){
+  const rows=await cloudRequest(cloudProfileUrl('select=id,profile_data'));
+  const remote={};
+  (Array.isArray(rows)?rows:[]).forEach(row=>{
+    if(row&&typeof row.id==='string'&&row.profile_data&&typeof row.profile_data==='object'&&!Array.isArray(row.profile_data)){
+      remote[row.id]=row.profile_data;
+    }
+  });
+  return remote;
+}
+async function writeCloudChanges(remote){
+  const local=state.profiles||{};
+  const upserts=Object.keys(local).filter(id=>JSON.stringify(local[id])!==JSON.stringify(remote[id]));
+  if(upserts.length){
+    const rows=upserts.map(id=>({id,profile_data:local[id]}));
+    await cloudRequest(cloudProfileUrl('on_conflict=id'),{
+      method:'POST',
+      headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(rows)
+    });
+    upserts.forEach(id=>{ remote[id]=cloudSnapshot(local[id]); });
+  }
+  const removed=Object.keys(remote).filter(id=>!Object.prototype.hasOwnProperty.call(local,id));
+  for(const id of removed){
+    const query=new URLSearchParams({id:'eq.'+id});
+    await cloudRequest(cloudProfileUrl(query.toString()),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    delete remote[id];
+  }
+}
+function applyCloudProfiles(remote){
+  const local=state.profiles||{};
+  const before=JSON.stringify(local);
+  const allIds=new Set([...Object.keys(local),...Object.keys(cloudProfiles),...Object.keys(remote)]);
+  const merged={...local};
+  allIds.forEach(id=>{
+    const before=cloudProfiles[id];
+    const localHas=Object.prototype.hasOwnProperty.call(local,id);
+    const remoteHas=Object.prototype.hasOwnProperty.call(remote,id);
+    const localChanged=localHas!==Object.prototype.hasOwnProperty.call(cloudProfiles,id)
+      ||JSON.stringify(local[id])!==JSON.stringify(before);
+    const remoteChanged=remoteHas!==Object.prototype.hasOwnProperty.call(cloudProfiles,id)
+      ||JSON.stringify(remote[id])!==JSON.stringify(before);
+    if(remoteChanged&&!localChanged){
+      if(remoteHas) merged[id]=remote[id];
+      else delete merged[id];
+    }
+  });
+  applyingCloudState=true;
+  try{
+    state=normalizeState({...state,profiles:merged});
+    try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
+    catch(e){ toast('حافظه پر است','warn'); }
+  }finally{ applyingCloudState=false; }
+  return before!==JSON.stringify(state.profiles);
+}
+async function syncCloudProfiles(){
+  if(!cloudConfigured()||cloudBusy) return;
+  cloudBusy=true;
+  try{
+    setCloudStatus('در حال همگام‌سازی…');
+    const remote=await fetchCloudProfiles();
+    let changed=false;
+    if(!cloudReady){
+      if(Object.keys(remote).length){
+        const merged=mergeInitialProfiles(state.profiles,remote);
+        changed=JSON.stringify(state.profiles)!==JSON.stringify(merged);
+        applyingCloudState=true;
+        try{
+          state=normalizeState({...state,profiles:merged});
+          try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
+          catch(e){ toast('حافظه پر است','warn'); }
+        }finally{ applyingCloudState=false; }
+      }
+      cloudReady=true;
+    }else{
+      changed=applyCloudProfiles(remote);
+    }
+    await writeCloudChanges(remote);
+    cloudProfiles=cloudSnapshot(remote);
+    setCloudStatus('همگام‌سازی آنلاین فعال است');
+    if(changed){ renderCurrentPage(); updateCounts(); }
+  }catch(error){
+    console.error('Shared profile sync failed:',error);
+    setCloudStatus('همگام‌سازی ناموفق؛ اتصال را بررسی کنید');
+  }finally{
+    cloudBusy=false;
+    if(cloudPending){
+      cloudPending=false;
+      scheduleCloudSync();
+    }
+  }
+}
+function scheduleCloudSync(){
+  if(!cloudConfigured()||!cloudReady) return;
+  cloudPending=true;
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(()=>{
+    cloudPending=false;
+    syncCloudProfiles();
+  },500);
+}
+async function connectSharedProfiles(){
+  if(!cloudConfigured()){
+    setCloudStatus('فضای مشترک هنوز تنظیم نشده است');
+    return;
+  }
+  await syncCloudProfiles();
+  cloudPollTimer=setInterval(()=>{
+    if(document.visibilityState==='visible') syncCloudProfiles();
+  },10000);
+  window.addEventListener('focus',()=>syncCloudProfiles());
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible') syncCloudProfiles();
+  });
 }
 function profile(){ return state.profiles[state.currentProfile] || state.profiles.default; }
 function movies(){ return profile().movies || []; }
@@ -1973,7 +2144,7 @@ function renderFriends(){
   content.innerHTML=`
     <div class="panel" style="margin-bottom:12px">
       <div class="panel-head"><h3><i class="fas fa-user-group" style="color:var(--gold)"></i> مقایسه‌ی پروفایل‌ها</h3><span class="chip">${fa(profiles.length)} پروفایل</span></div>
-      <p style="font-size:10px;color:var(--muted);margin:0">اطلاعات آرشیو فقط از پروفایل‌های ذخیره‌شده در همین مرورگر خوانده می‌شود؛ پروفایل‌ها با هم ادغام نمی‌شوند.</p>
+      <p style="font-size:10px;color:var(--muted);margin:0">${cloudConfigured()?'در حالت آنلاین، آرشیو پروفایل‌ها برای همه‌ی بازدیدکنندگان مشترک است؛ تنظیمات شخصی و کلید TMDB در مرورگر خودتان می‌مانند.':'تا وقتی فضای مشترک وصل نشده، اطلاعات فقط در همین مرورگر ذخیره می‌شود؛ برای فعال‌کردن همگام‌سازی، پروژه‌ی Supabase را طبق راهنمای مخزن تنظیم کنید.'}</p>
     </div>
     ${hasFriends?'':`<div class="empty" style="margin-bottom:12px"><i class="fas fa-user-plus"></i><b>هنوز پروفایل دیگری ندارید</b>برای مقایسه، از مدیریت پروفایل‌ها یک پروفایل دیگر بسازید.</div>`}
     <div class="friend-table-wrap">
@@ -2510,10 +2681,9 @@ window.CinemaOS = {
 };
 
 /* ============ INIT ============ */
-function init(){
+async function init(){
   initTheme();
   initSplash();
-  initNav();
   initPosterModal();
 
   const gs=$('#globalSearch');
@@ -2616,6 +2786,8 @@ function init(){
     renderLibrary();
   }));
 
+  await connectSharedProfiles();
+  initNav();
   renderCurrentPage();
   updateCounts();
 }

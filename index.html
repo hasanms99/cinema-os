@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="navy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="CINEMA OS — آرشیو شخصی فیلم‌ها و سریال‌ها">
+<title>CINEMA OS 3.2 — آرشیو سینمایی</title>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+:root[data-theme="navy"]{--bg:#080d18;--panel:#111b2b;--panel2:#1a2940;--line:rgba(222,187,119,.20);--gold:#d9b873;--gold2:#f5dfa9;--muted:#9aabc1;--white:#f6f3ec;--accent:#d9b873;--glow:rgba(217,184,115,.18)}
+:root[data-theme="blue"]{--bg:#071321;--panel:#0d2033;--panel2:#15334e;--line:rgba(94,177,255,.23);--gold:#66b8ff;--gold2:#c3e7ff;--muted:#94b3ce;--white:#f1f8ff;--accent:#66b8ff;--glow:rgba(65,160,255,.2)}
+:root[data-theme="purple"]{--bg:#110d1d;--panel:#1c1530;--panel2:#2b2045;--line:rgba(190,145,255,.23);--gold:#bd91ff;--gold2:#e8d5ff;--muted:#b2a1ca;--white:#faf5ff;--accent:#bd91ff;--glow:rgba(177,123,255,.2)}
+:root[data-theme="crimson"]{--bg:#180c13;--panel:#25131d;--panel2:#381d2b;--line:rgba(255,123,147,.23);--gold:#ff8297;--gold2:#ffc1cc;--muted:#c7a0aa;--white:#fff5f6;--accent:#ff8297;--glow:rgba(255,105,135,.19)}
+:root[data-theme="teal"]{--bg:#071716;--panel:#102522;--panel2:#1b3b35;--line:rgba(93,220,190,.22);--gold:#62d8bd;--gold2:#b5f6e8;--muted:#9abeb6;--white:#f1fffb;--accent:#62d8bd;--glow:rgba(74,215,180,.18)}
+:root[data-theme="graphite"]{--bg:#10151d;--panel:#1b232e;--panel2:#2a3543;--line:rgba(180,198,219,.20);--gold:#b7c8df;--gold2:#edf4ff;--muted:#a2afbf;--white:#f5f8fc;--accent:#b7c8df;--glow:rgba(167,190,220,.15)}
+:root[data-theme="light"]{--bg:#eef2f8;--panel:#ffffff;--panel2:#f5f7fc;--line:rgba(83,105,145,.17);--gold:#536fe0;--gold2:#344fc1;--muted:#68768e;--white:#1d2940;--accent:#536fe0;--glow:rgba(83,111,224,.13)}
+:root[data-theme="yellow"]{--bg:#11100b;--panel:#1d1a10;--panel2:#292313;--line:rgba(255,211,77,.24);--gold:#ffd34d;--gold2:#ffeb9c;--muted:#b8ad8c;--white:#fff9e9;--accent:#ffd34d;--glow:rgba(255,211,77,.18)}
+:root[data-theme="green"]{--bg:#07130e;--panel:#102219;--panel2:#173225;--line:rgba(88,213,139,.22);--gold:#63d99b;--gold2:#b2f3cf;--muted:#91b7a0;--white:#effcf3;--accent:#63d99b;--glow:rgba(88,213,139,.18)}
+:root[data-theme="rose"]{--bg:#190d16;--panel:#281522;--panel2:#382034;--line:rgba(255,142,184,.23);--gold:#f18bb3;--gold2:#ffd0e1;--muted:#c6a0b1;--white:#fff5fa;--accent:#f18bb3;--glow:rgba(255,142,184,.18)}
+:root{--motion:cubic-bezier(.22,.75,.22,1);--ui-ease:cubic-bezier(.2,.7,.2,1)}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:'Vazirmatn',system-ui,-apple-system,Tahoma,sans-serif;background:var(--bg);color:var(--white);overflow-x:hidden;letter-spacing:-.12px;transition:background .3s,color .3s;font-feature-settings:"ss01" on;line-height:1.65}
+body.grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E")}
+::selection{background:var(--accent);color:var(--bg)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--panel2);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+a{color:var(--accent);text-decoration:none}
+img{max-width:100%}
+
+#splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;transition:opacity .5s,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-reel{width:100px;height:100px;position:relative;animation:reelSpin 2s linear infinite}
+.splash-reel:before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:50%;border:5px solid var(--gold)}
+.splash-reel i{position:absolute;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;font-size:42px;color:var(--gold)}
+@keyframes reelSpin{to{transform:rotate(360deg)}}
+.splash-title{font-size:28px;font-weight:900;letter-spacing:3px;color:var(--gold)}
+.splash-sub{font-size:11px;color:var(--muted);letter-spacing:4px}
+.splash-bar{width:160px;height:2px;background:var(--panel2);border-radius:2px;overflow:hidden}
+.splash-bar span{display:block;height:100%;background:var(--gold);animation:splashBar 1.6s ease forwards;width:0}
+@keyframes splashBar{to{width:100%}}
+
+.app{min-height:100vh;display:flex;direction:rtl}
+.sidebar{width:260px;position:fixed;top:0;right:0;bottom:0;z-index:100;background:var(--panel);border-left:1px solid var(--line);padding:20px 12px 16px;display:flex;flex-direction:column;overflow-y:auto;transition:transform .25s var(--motion)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand-mark{width:44px;height:44px;border-radius:14px;flex:0 0 44px;display:grid;place-items:center;color:var(--bg);font-size:20px;background:linear-gradient(145deg,var(--gold2),var(--gold));position:relative}
+.brand-mark:after{content:'';position:absolute;top:5px;left:5px;right:5px;bottom:5px;border:1px solid rgba(0,0,0,.25);border-radius:10px;pointer-events:none}
+.brand-copy b{display:block;font-size:15px;letter-spacing:1.4px}
+.brand-copy b span{color:var(--gold)}
+.brand-copy small{display:block;color:var(--muted);font-size:8px;letter-spacing:1.4px;margin-top:2px}
+.profile-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel2);border-radius:10px;margin-bottom:12px;border:1px solid var(--line);cursor:pointer;transition:border-color .15s;user-select:none}
+.profile-row:hover{border-color:var(--accent)}
+.profile-row:focus-visible{border-color:var(--accent);outline:0;box-shadow:0 0 0 3px var(--glow)}
+.profile-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,var(--gold),var(--gold2));color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:12px;flex:0 0 28px;position:relative;overflow:hidden}
+.profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-row b{flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-row i{color:var(--muted);font-size:10px}
+.nav-label{font-size:9px;color:var(--muted);font-weight:800;padding:12px 10px 6px;letter-spacing:1px}
+.nav{border:0;background:transparent;color:var(--muted);text-align:right;width:100%;padding:10px 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font:600 12px/1 inherit;margin:2px 0;transition:background .15s,color .15s;min-height:40px;position:relative}
+.nav i{width:18px;text-align:center;font-size:14px}
+.nav:hover{background:var(--panel2);color:var(--white)}
+.nav.active{background:var(--panel2);color:var(--gold);box-shadow:inset -2px 0 var(--accent)}
+.nav em{font-style:normal;font-size:9px;margin-right:auto;background:var(--bg);color:var(--white);padding:2px 6px;border-radius:20px;min-width:18px;text-align:center}
+.nav.active em{background:var(--accent);color:var(--bg)}
+.sidebar-foot{margin-top:auto;padding:10px 8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:9px;display:flex;align-items:center;gap:6px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#54c58a;box-shadow:0 0 0 3px rgba(84,197,138,.18);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.main{width:calc(100% - 260px);margin-right:260px;min-width:0}
+.topbar{height:64px;position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.top-left,.top-actions{display:flex;align-items:center;gap:10px}
+.crumb{font-size:10px;letter-spacing:1.2px;color:var(--muted);font-weight:800}
+.crumb b{font-size:13px;color:var(--white);letter-spacing:0}
+.top-search{height:38px;width:240px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--muted);transition:border-color .15s}
+.top-search:focus-within{border-color:var(--accent)}
+.top-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--white);font-size:12px}
+.top-search kbd{font-size:9px;background:var(--bg);padding:2px 5px;border-radius:4px;border:1px solid var(--line)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--white);font-size:13px;display:grid;place-items:center;transition:border-color .15s,background .15s}
+.icon-btn:hover{border-color:var(--accent)}
+.icon-btn:active{background:var(--bg)}
+.menu-toggle{display:none}
+.theme-select{height:38px;min-width:110px;padding:0 8px;background:var(--panel2);color:var(--white);border:1px solid var(--line);border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
+.theme-select option{background:var(--panel);color:var(--white)}
+
+.content{padding:18px 20px 60px;max-width:1700px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;margin-bottom:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.section-head h2{font-size:19px;font-weight:900;margin:3px 0}
+.section-head p{font-size:11px;color:var(--muted);margin:0}
+.kicker{display:block;color:var(--gold);font-size:9px;letter-spacing:1.6px;font-weight:900;margin-bottom:4px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--gold);padding:6px 12px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+
+.btn{border-radius:10px;padding:8px 14px;font:700 11px/1 inherit;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s;border:1px solid transparent;white-space:nowrap;background:var(--panel2);color:var(--white);text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn:active{background:var(--bg)}
+.btn-gold{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn-gold:hover{background:var(--gold2)}
+.btn-glass:hover{border-color:var(--accent)}
+.btn-danger{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fca5a5}
+.btn-danger:hover{background:rgba(239,68,68,.22)}
+.btn-sm{padding:6px 10px;font-size:10px;border-radius:8px}
+
+.welcome{position:relative;padding:22px 24px;border-radius:18px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px;overflow:hidden}
+.welcome:before{content:'';position:absolute;top:-40%;left:-10%;width:300px;height:300px;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
+.welcome h1{font-size:clamp(20px,2.2vw,30px);font-weight:900;letter-spacing:-.8px;margin:6px 0;position:relative}
+.welcome h1 span{color:var(--gold)}
+.welcome p{font-size:11px;color:var(--muted);max-width:500px;line-height:1.9;margin:0 0 12px;position:relative}
+.welcome-actions{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.reel-art{width:100px;height:100px;border-radius:24px;flex:0 0 100px;background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);display:grid;place-items:center;position:relative;color:var(--gold);font-size:36px}
+.reel-art span{position:absolute;bottom:12px;font-size:7px;letter-spacing:1.2px;color:var(--muted);font-weight:800}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .15s,transform .2s}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:10px}
+.stat-icon{color:var(--gold);font-size:15px}
+.stat-value{font-size:22px;font-weight:900;margin-top:4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat-foot{font-size:9px;color:var(--muted);margin-top:2px}
+
+.home-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.panel-head h3{font-size:13px;margin:0;font-weight:800}
+
+.mini-poster{width:76px;flex:0 0 76px;cursor:pointer}
+.mini-poster img{width:76px;height:104px;object-fit:cover;border-radius:8px;background:var(--panel2);transition:transform .2s}
+.mini-poster:hover img{transform:translateY(-3px)}
+.mini-poster b{display:block;font-size:10px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-poster small{color:var(--muted);font-size:9px}
+.h-scroll{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px}
+
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.quick-grid button{border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--white);padding:9px 8px;font:600 10px inherit;display:flex;align-items:center;gap:7px;transition:border-color .15s,transform .15s}
+.quick-grid button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.quick-grid i{color:var(--gold)}
+
+.film-of-day{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center}
+.film-of-day img{width:80px;height:116px;object-fit:cover;border-radius:8px;flex:0 0 80px}
+.film-of-day-info h4{font-size:13px;margin:0 0 4px}
+.film-of-day-info p{font-size:10px;color:var(--muted);margin:0 0 6px;line-height:1.7}
+.film-of-day-info .badge{display:inline-block;font-size:9px;background:var(--panel);color:var(--gold);padding:2px 8px;border-radius:20px;margin-bottom:6px}
+
+.lib-layout{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.lib-layout{grid-template-columns:1fr}}
+.lib-side{position:sticky;top:80px}
+@media(max-width:1000px){.lib-side{position:static}}
+
+.form-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.form-panel h3{font-size:12px;margin:0 0 10px;color:var(--gold);display:flex;align-items:center;gap:6px}
+.fr{margin-bottom:9px}
+.fr label{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.inp,.sel,.ta{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--white);font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.ta{resize:vertical;min-height:55px}
+.sel option{background:var(--panel);color:var(--white)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+.tmdb-panel{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;margin-bottom:12px}
+.tmdb-panel h3{font-size:11px;color:var(--gold);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.tmdb-search-row{display:flex;gap:6px}
+.tmdb-search-row input{flex:1;min-width:0}
+#tmdbResults{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-top:9px;max-height:340px;overflow-y:auto}
+.tmdb-result{background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s,transform .15s}
+.tmdb-result:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tmdb-result img{width:100%;height:160px;object-fit:cover;background:var(--bg)}
+.tmdb-result-body{padding:7px;display:flex;flex-direction:column;gap:3px;flex:1}
+.tmdb-result-title{font-size:10px;font-weight:800;line-height:1.4}
+.tmdb-result-meta{font-size:9px;color:var(--muted)}
+.tmdb-result-btn{margin-top:auto;font-size:9px;padding:5px;text-align:center;background:var(--accent);color:var(--bg);border-radius:5px;font-weight:800}
+
+.filter-bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.filter-row:last-child{margin-bottom:0}
+.filter-row .inp{flex:1;min-width:160px;font-size:12px}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:20px;padding:5px 11px;font-size:10px;font-weight:700;transition:border-color .15s,background .15s;display:inline-flex;align-items:center;gap:5px}
+.pill:hover{border-color:var(--accent);color:var(--white)}
+.pill.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.pill .bc{background:rgba(0,0,0,.15);border-radius:20px;padding:1px 5px;font-size:9px}
+
+#cardsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.movie-card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .2s,box-shadow .2s;isolation:isolate}
+.movie-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.movie-card.pinned{border-color:var(--gold)}
+.poster-container{position:relative;height:260px;background:var(--panel2);overflow:hidden}
+.poster-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s var(--ui-ease),filter .25s;background:linear-gradient(135deg,var(--panel2),var(--panel))}
+.movie-card:hover .poster-img{transform:scale(1.025)}
+.type-badge{position:absolute;top:8px;right:8px;z-index:2;padding:3px 8px;border-radius:7px;font-size:9px;font-weight:800;background:rgba(0,0,0,.75);color:var(--gold);border:1px solid var(--line)}
+.pin-btn{position:absolute;top:8px;left:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;transition:background .15s,color .15s}
+.pin-btn:hover,.pin-btn.active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.cos-poster-find{position:absolute;bottom:8px;left:8px;z-index:4;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:rgba(0,0,0,.75);color:var(--white);font:700 9px inherit;display:flex;align-items:center;gap:4px;transition:background .15s}
+.cos-poster-find:hover{background:var(--accent);color:var(--bg)}
+
+.card-content{padding:10px;display:flex;flex-direction:column;gap:7px;flex:1}
+.movie-title{font-size:12px;font-weight:800;line-height:1.5;word-break:break-word}
+.movie-meta{font-size:9px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.movie-meta span{display:inline-flex;align-items:center;gap:3px}
+.status-select{font-weight:700;font-size:10px;border-radius:8px;padding:5px 8px;width:100%;outline:none;border:1px solid var(--line);background:var(--panel2);color:var(--white)}
+.status-select.status-plan{background:rgba(2,132,199,.15);border-color:#0284c7;color:#38bdf8}
+.status-select.status-downloaded{background:rgba(234,88,12,.15);border-color:#ea580c;color:#fb923c}
+.status-select.status-watching{background:rgba(147,51,234,.15);border-color:#9333ea;color:#c084fc}
+.status-select.status-completed{background:rgba(22,163,74,.15);border-color:#16a34a;color:#4ade80}
+.status-select option{background:var(--panel);color:var(--white)}
+.card-actions{display:flex;gap:4px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.card-actions button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:7px;padding:5px;font-size:9px;transition:border-color .15s,color .15s}
+.card-actions button:hover{color:var(--white);border-color:var(--accent)}
+.card-actions .btn-watched{color:#4ade80;border-color:rgba(22,163,74,.4)}
+.card-actions .btn-delete:hover{color:#fca5a5;border-color:rgba(239,68,68,.5)}
+
+.empty{grid-column:1/-1;padding:28px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:11px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.empty i{font-size:22px;color:var(--accent);opacity:.8;display:block;margin-bottom:8px}
+.empty b{display:block;color:var(--white);font-size:12px;margin-bottom:3px}
+
+.pagination{display:flex;justify-content:center;gap:4px;margin-top:16px;flex-wrap:wrap}
+.page-btn{min-width:32px;height:32px;padding:0 10px;border:1px solid var(--line);background:var(--panel);color:var(--white);border-radius:8px;font-size:11px;font-weight:700;transition:border-color .15s;display:grid;place-items:center}
+.page-btn:hover{border-color:var(--accent)}
+.page-btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.page-btn:disabled{opacity:.35;cursor:not-allowed}
+
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid-3{grid-template-columns:1fr}}
+.series-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;min-width:0;transition:border-color .15s,transform .15s;cursor:pointer}
+.series-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.series-card img{width:70px;height:100px;object-fit:cover;border-radius:8px;background:var(--panel2);flex:0 0 70px}
+.card-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.card-info h4{font-size:11px;font-weight:800;margin:0;line-height:1.4}
+.card-info p{font-size:9px;color:var(--muted);margin:0}
+.progress{height:5px;background:var(--panel2);border-radius:20px;overflow:hidden}
+.progress span{height:100%;display:block;border-radius:20px;background:var(--gold);transition:width .5s}
+.season-label{font-size:9px;color:var(--gold);font-weight:700}
+.small-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
+.small-actions button{font:700 9px inherit;border:1px solid var(--line);background:var(--panel2);color:var(--white);border-radius:7px;padding:4px 7px;transition:border-color .15s}
+.small-actions button:hover{border-color:var(--accent)}
+
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metric{padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.metric small{display:block;color:var(--muted);font-size:10px}
+.metric strong{display:block;color:var(--gold);font-size:22px;margin:3px 0;font-variant-numeric:tabular-nums}
+.metric em{font-style:normal;color:var(--muted);font-size:9px}
+.report-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;margin:12px 0}
+@media(max-width:900px){.report-grid{grid-template-columns:1fr}}
+.report-panel{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.report-panel h3{font-size:12px;margin:0 0 10px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 28px;align-items:center;gap:7px;margin:8px 0;font-size:10px;color:var(--muted)}
+.bar{height:7px;background:var(--panel2);border-radius:20px;overflow:hidden}
+.bar span{height:100%;display:block;border-radius:20px;background:var(--gold);transition:width .5s}
+
+.heatmap-wrap{overflow-x:auto;padding:6px 0}
+.heatmap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:2px;min-width:max-content}
+.heat-day{width:10px;height:10px;border-radius:2px;background:var(--panel2)}
+.heat-day[data-level="1"]{background:color-mix(in srgb,var(--accent) 25%,var(--panel2))}
+.heat-day[data-level="2"]{background:color-mix(in srgb,var(--accent) 45%,var(--panel2))}
+.heat-day[data-level="3"]{background:color-mix(in srgb,var(--accent) 65%,var(--panel2))}
+.heat-day[data-level="4"]{background:var(--accent)}
+.heatmap-legend{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--muted);margin-top:6px}
+
+.ach-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin-bottom:12px}
+.ach-big{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:24px;color:var(--bg);background:linear-gradient(145deg,var(--gold2),var(--gold))}
+.ach-hero h3{font-size:14px;margin:0 0 3px}
+.ach-hero p{font-size:10px;color:var(--muted);margin:0}
+.ach-level{font-size:11px;color:var(--gold);font-weight:900}
+.ach-filters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.ach-filters button{border:1px solid var(--line);border-radius:20px;padding:6px 12px;background:var(--panel);color:var(--muted);font:700 10px inherit;transition:border-color .15s}
+.ach-filters button.active,.ach-filters button:hover{border-color:var(--accent);color:var(--gold)}
+.ach-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.ach-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.ach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ach-grid{grid-template-columns:1fr}}
+.ach-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:160px;background:var(--panel);display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.ach-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ach-card.unlocked{border-color:var(--gold)}
+.ach-card.locked{opacity:.7}
+.ach-card.unlocked:before{content:'✓';position:absolute;top:10px;left:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#62c88c;color:#103b25;font-size:11px;font-weight:900}
+.ach-medal{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--panel2);color:var(--gold);margin-bottom:8px}
+.ach-card.unlocked .ach-medal{background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--bg)}
+.ach-card.locked .ach-medal{filter:grayscale(.5);opacity:.6}
+.ach-card h4{font-size:11px;margin:0 0 3px}
+.ach-card p{font-size:9px;color:var(--muted);margin:0 0 auto;line-height:1.7;min-height:28px}
+.ach-card .progress{margin:8px 0 4px}
+.ach-card small{font-size:9px;color:var(--gold);font-weight:700}
+
+.journal-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.journal-row:last-child{border-bottom:0}
+.journal-date{width:48px;text-align:center;padding:6px 4px;border-radius:8px;background:var(--panel2);color:var(--gold);font-size:9px;font-weight:700;flex:0 0 48px}
+.journal-row b{font-size:11px}
+.journal-row p{font-size:9px;color:var(--muted);margin:2px 0 0}
+
+.tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tools-grid{grid-template-columns:1fr}}
+.tool-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.tool-icon{width:38px;height:38px;border-radius:10px;background:var(--panel2);color:var(--gold);display:grid;place-items:center;font-size:15px}
+.tool-card h3{font-size:12px;font-weight:800;margin:0}
+.tool-card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0;flex:1}
+.tool-card .inp,.tool-card .btn{width:100%}
+.file-input{display:block;width:100%;padding:8px;border:1px dashed var(--line);border-radius:9px;background:var(--panel2);color:var(--muted);font-size:10px}
+.file-input::file-selector-button{background:var(--accent);color:var(--bg);border:0;padding:5px 10px;border-radius:6px;font:700 10px inherit;margin-left:8px;cursor:pointer}
+
+/* ============ MODALS — HARDENED (NO BOOTSTRAP CONFLICT) ============ */
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(5,10,20,.75);align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(7px)}
+.modal.show{display:flex!important}
+.modal-dialog{width:min(680px,100%);max-height:90vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;scrollbar-width:thin;scrollbar-color:var(--panel2) transparent;pointer-events:auto!important;position:relative}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:15px}
+.modal-close{width:34px;height:34px;border:0;border-radius:9px;background:var(--panel2);color:var(--white);display:grid;place-items:center}
+.modal-close:hover{background:rgba(239,68,68,.2);color:#fca5a5}
+.modal-status{font-size:10px;color:var(--muted);padding:7px 9px;border-radius:8px;background:var(--panel2);text-align:center;margin-top:8px}
+.modal-status.error{color:#ff9b9b}
+
+.editor-grid{display:grid;grid-template-columns:160px 1fr;gap:14px}
+@media(max-width:600px){.editor-grid{grid-template-columns:90px 1fr;gap:8px}}
+.editor-poster{display:flex;flex-direction:column;gap:5px}
+.editor-poster img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.editor-fields{display:flex;flex-direction:column;gap:8px}
+.multi-rating{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin:5px 0}
+.multi-rating label{font-size:9px;color:var(--muted)}
+.multi-rating input{width:100%;margin-top:2px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 7px;color:var(--white);font-size:11px}
+
+.pm-grid{display:grid;grid-template-columns:160px 1fr;gap:14px}
+@media(max-width:600px){.pm-grid{grid-template-columns:90px 1fr;gap:8px}}
+.pm-preview img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.pm-actions{display:flex;flex-direction:column;gap:8px}
+.pm-drop{border:1px dashed var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--panel2);text-align:center;cursor:pointer}
+.pm-drop:hover{border-color:var(--accent)}
+.pm-drop i{font-size:20px;color:var(--gold)}
+.pm-drop b{font-size:11px}
+.pm-drop span{font-size:9px;color:var(--muted)}
+.pm-url label{display:block;font-size:9px;color:var(--muted);margin-bottom:4px;font-weight:700}
+.pm-url>div{display:flex;gap:5px}
+.pm-url input{flex:1;min-width:0;direction:ltr}
+.pm-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px;margin-top:8px;max-height:30vh;overflow-y:auto}
+.poster-choice{border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:5px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.poster-choice:hover{border-color:var(--accent)}
+.poster-choice img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
+.poster-choice span{font-size:9px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+#cinemaOverlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(20px)}
+#cinemaOverlay.active{opacity:1;pointer-events:auto}
+.cinema-card{background:#000;border:1px solid var(--gold);border-radius:18px;max-width:440px;width:90%;padding:20px;text-align:center;box-shadow:0 0 80px var(--glow)}
+.cinema-poster{max-height:360px;object-fit:contain;border-radius:12px;margin-bottom:12px}
+.cinema-card h3{font-size:15px;margin:0 0 5px}
+.cinema-card p{color:var(--muted);font-size:10px;margin:0 0 12px}
+
+#cmdPalette{position:fixed;top:0;left:0;right:0;bottom:0;z-index:300;background:rgba(5,10,20,.75);display:none;align-items:flex-start;justify-content:center;padding:70px 16px 16px;backdrop-filter:blur(7px)}
+#cmdPalette.show{display:flex}
+.cmd-dialog{width:min(580px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.cmd-input-wrap{display:flex;align-items:center;gap:9px;padding:14px;border-bottom:1px solid var(--line)}
+.cmd-input-wrap i{color:var(--gold);font-size:14px}
+.cmd-input{flex:1;border:0;background:transparent;color:var(--white);font-size:13px;outline:0}
+.cmd-input::placeholder{color:var(--muted)}
+.cmd-results{max-height:380px;overflow-y:auto;padding:6px}
+.cmd-item{padding:9px 12px;border-radius:8px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:11px}
+.cmd-item:hover,.cmd-item.sel{background:var(--panel2)}
+.cmd-item i{width:18px;color:var(--gold);font-size:13px}
+.cmd-empty{padding:26px;text-align:center;color:var(--muted);font-size:11px}
+
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;margin:10px 0}
+.ep-btn{padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--white);font-size:10px;font-weight:700}
+.ep-btn:hover{border-color:var(--accent)}
+.ep-btn.watched{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.season-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.season-tabs button{padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);color:var(--white);font-size:10px;font-weight:700;cursor:pointer}
+.season-tabs button.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+.profile-list{display:grid;gap:7px;margin:10px 0}
+.profile-item{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer;transition:border-color .15s,background .15s}
+.profile-item:hover{border-color:var(--accent)}
+.profile-item.active{border-color:var(--accent);background:var(--bg)}
+.profile-item-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-item-actions{display:flex;gap:5px}
+.profile-editor{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-top:10px}
+.profile-editor-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.profile-editor .profile-avatar{width:56px;height:56px;flex-basis:56px;font-size:20px}
+.profile-editor-actions{display:flex;gap:6px}
+.friend-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.friend-table{width:100%;min-width:680px;border-collapse:collapse;text-align:right;font-size:11px}
+.friend-table th,.friend-table td{padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.friend-table th{color:var(--muted);font-size:10px;background:var(--panel2)}
+.friend-table tr:last-child td{border-bottom:0}
+.friend-table tr.current-profile{background:var(--glow)}
+.friend-name{display:flex;align-items:center;gap:8px;font-weight:800}
+
+#toastContainer{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:var(--panel);border:1px solid var(--accent);color:var(--white);padding:10px 14px;border-radius:10px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:8px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.toast.warn{border-color:#f59e0b}
+.toast.error{border-color:#ef4444}
+
+.mobile-nav{display:none;position:fixed;bottom:0;right:0;left:0;z-index:95;background:var(--panel);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.mobile-nav button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font:600 8px inherit;min-width:44px;padding:4px}
+.mobile-nav button i{font-size:14px}
+.mobile-nav button.active{color:var(--gold)}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(105%);width:min(85vw,280px)}
+  .sidebar.open{transform:translateX(0)}
+  .main{width:100%;margin-right:0}
+  .topbar{height:56px;padding:0 10px}
+  .menu-toggle{display:grid}
+  .top-search{display:none}
+  .content{padding:12px 10px 80px}
+  .welcome{padding:16px 14px}
+  .reel-art{display:none}
+  .home-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mobile-nav{display:flex}
+  .ach-hero{grid-template-columns:auto 1fr}
+  .ach-level{grid-column:1/-1}
+  #cardsGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .poster-container{height:200px}
+  .section-head{padding:12px;flex-direction:column;align-items:flex-start}
+  .section-head h2{font-size:17px}
+}
+@media(max-width:430px){
+  .icon-btn{width:34px;height:34px}
+  #cardsGrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}
+  .poster-container{height:180px}
+  .movie-title{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-reel"><i class="fas fa-film"></i></div>
+  <div class="splash-title">CINEMA OS</div>
+  <div class="splash-sub">ARCHIVE · 3.2</div>
+  <div class="splash-bar"><span></span></div>
+</div>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><i class="fas fa-film"></i></div>
+      <div class="brand-copy"><b>CINEMA<span>OS</span></b><small>v3.2 · FAST</small></div>
+    </div>
+    <div class="profile-row" id="profileRow" tabindex="0" role="button" aria-label="تغییر پروفایل">
+      <div class="profile-avatar" id="profileAvatar">A</div>
+      <b id="profileName">پروفایل اصلی</b>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+    <div class="nav-label">منو</div>
+    <nav id="navList">
+      <button class="nav active" data-page="home"><i class="fas fa-house"></i><span>داشبورد</span></button>
+      <button class="nav" data-page="library"><i class="fas fa-clapperboard"></i><span>آرشیو</span><em id="cAll">0</em></button>
+      <button class="nav" data-page="series"><i class="fas fa-tv"></i><span>سریال‌ها</span><em id="cSeries">0</em></button>
+      <button class="nav" data-page="collections"><i class="fas fa-layer-group"></i><span>کالکشن‌ها</span><em id="cColl">0</em></button>
+      <button class="nav" data-page="lists"><i class="fas fa-list"></i><span>لیست‌ها</span></button>
+      <button class="nav" data-page="discovery"><i class="fas fa-compass"></i><span>اکتشاف</span></button>
+      <button class="nav" data-page="achievements"><i class="fas fa-trophy"></i><span>دستاوردها</span><em id="cAch">0</em></button>
+      <button class="nav" data-page="stats"><i class="fas fa-chart-simple"></i><span>آمار</span></button>
+      <button class="nav" data-page="friends"><i class="fas fa-user-group"></i><span>رفقا</span></button>
+      <button class="nav" data-page="journal"><i class="fas fa-book"></i><span>ژورنال</span></button>
+      <button class="nav" data-page="tools"><i class="fas fa-screwdriver-wrench"></i><span>ابزارها</span></button>
+      <button class="nav" data-page="settings"><i class="fas fa-gear"></i><span>تنظیمات</span></button>
+    </nav>
+    <div class="sidebar-foot"><span class="live-dot"></span><span>آماده · v3.2</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <div class="crumb">CINEMA OS <span>/</span> <b id="pageTitle">داشبورد</b></div>
+      </div>
+      <div class="top-actions">
+        <div class="top-search">
+          <i class="fas fa-search"></i>
+          <input id="globalSearch" placeholder="جستجو..." aria-label="جستجو">
+          <kbd>⌘K</kbd>
+        </div>
+        <button class="icon-btn" id="undoBtn" title="واگرد (Ctrl+Z)"><i class="fas fa-rotate-left"></i></button>
+        <button class="icon-btn" id="redoBtn" title="ازنو (Ctrl+Y)"><i class="fas fa-rotate-right"></i></button>
+        <select class="theme-select" id="themeSelect" aria-label="تم">
+          <option value="navy">🌌 Navy</option>
+          <option value="blue">💙 Blue</option>
+          <option value="purple">💜 Purple</option>
+          <option value="crimson">❤️ Crimson</option>
+          <option value="teal">💚 Teal</option>
+          <option value="graphite">🩶 Graphite</option>
+          <option value="yellow">💛 Yellow</option>
+          <option value="green">🌿 Green</option>
+          <option value="rose">🌸 Rose</option>
+          <option value="light">☀️ Light</option>
+        </select>
+        <button class="icon-btn" id="cinemaBtn" title="حالت سینمایی"><i class="fas fa-expand"></i></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="page active" id="page-home">
+        <div class="welcome">
+          <div>
+            <span class="kicker">CINEMA OS 3.2</span>
+            <h1>آرشیو سینمایی <span>شما</span></h1>
+            <p>مجموعه‌ی فیلم‌ها و سریال‌هایتان را مدیریت کنید — سریع، هوشمند، زیبا.</p>
+            <div class="welcome-actions">
+              <button class="btn btn-gold" id="quickAddBtn"><i class="fas fa-plus"></i> افزودن فیلم</button>
+              <button class="btn btn-glass" data-goto="discovery"><i class="fas fa-compass"></i> اکتشاف</button>
+              <button class="btn btn-glass" data-goto="stats"><i class="fas fa-chart-simple"></i> آمار</button>
+            </div>
+          </div>
+          <div class="reel-art"><i class="fas fa-film"></i><span>ARCHIVE</span></div>
+        </div>
+        <div class="stat-grid" id="homeStats"></div>
+        <div class="home-grid">
+          <div class="panel">
+            <div class="panel-head"><h3><i class="fas fa-play-circle" style="color:var(--gold)"></i> ادامه‌ی تماشا</h3></div>
+            <div class="h-scroll" id="homeContinue"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3><i class="fas fa-bolt" style="color:var(--gold)"></i> دسترسی سریع</h3></div>
+            <div class="quick-grid" id="homeQuick"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3><i class="fas fa-clock" style="color:var(--gold)"></i> اخیراً اضافه‌شده</h3></div>
+            <div class="h-scroll" id="homeRecent"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3><i class="fas fa-magic" style="color:var(--gold)"></i> فیلم روز</h3></div>
+            <div id="homeFilmOfDay"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-library">
+        <div class="section-head">
+          <div><span class="kicker">ARCHIVE</span><h2>آرشیو فیلم‌ها</h2><p>مدیریت کامل مجموعه</p></div>
+          <span class="chip" id="libChip">۰ آیتم</span>
+        </div>
+        <div class="lib-layout">
+          <div class="lib-side">
+            <div class="tmdb-panel">
+              <h3><i class="fas fa-cloud-arrow-down"></i> جستجو در TMDB</h3>
+              <div class="tmdb-search-row">
+                <input class="inp" id="tmdbQuery" placeholder="نام فیلم..." dir="ltr">
+                <button class="btn btn-gold btn-sm" id="tmdbSearchBtn"><i class="fas fa-search"></i></button>
+              </div>
+              <div id="tmdbResults"></div>
+            </div>
+            <div class="form-panel">
+              <h3><i class="fas fa-plus-circle"></i> افزودن سریع</h3>
+              <form id="addForm">
+                <div class="fr"><label>عنوان *</label><input class="inp" id="fTitle" required></div>
+                <div class="grid-2">
+                  <div class="fr"><label>نوع</label><select class="sel" id="fType"><option value="movie">فیلم</option><option value="series">سریال</option></select></div>
+                  <div class="fr"><label>سال</label><input class="inp" id="fYear" type="number" placeholder="2024"></div>
+                </div>
+                <div class="fr"><label>ژانر</label><input class="inp" id="fGenres" placeholder="اکشن، درام"></div>
+                <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center"><i class="fas fa-check"></i> افزودن</button>
+              </form>
+              <div style="font-size:10px;color:var(--muted);margin-top:8px;text-align:center">برای فیلدهای بیشتر، روی کارت کلیک کنید</div>
+            </div>
+          </div>
+          <div>
+            <div class="filter-bar">
+              <div class="filter-row">
+                <input class="inp" id="filterSearch" placeholder="جستجو...">
+                <select class="sel" id="sortSelect" style="width:auto;min-width:130px">
+                  <option value="newest">جدیدترین</option>
+                  <option value="oldest">قدیمی‌ترین</option>
+                  <option value="title">عنوان</option>
+                  <option value="rating">امتیاز</option>
+                  <option value="year">سال</option>
+                </select>
+              </div>
+              <div class="filter-row">
+                <div class="pills" id="statusPills">
+                  <button class="pill active" data-status="all">همه <span class="bc" id="pAll">0</span></button>
+                  <button class="pill" data-status="plan">در برنامه <span class="bc" id="pPlan">0</span></button>
+                  <button class="pill" data-status="downloaded">دانلود <span class="bc" id="pDown">0</span></button>
+                  <button class="pill" data-status="watching">در حال تماشا <span class="bc" id="pWatch">0</span></button>
+                  <button class="pill" data-status="completed">تماشا شده <span class="bc" id="pComp">0</span></button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="pills" id="typePills">
+                  <button class="pill active" data-type="all">همه</button>
+                  <button class="pill" data-type="movie">🎬 فیلم</button>
+                  <button class="pill" data-type="series">📺 سریال</button>
+                </div>
+              </div>
+            </div>
+            <div id="cardsGrid"></div>
+            <div class="pagination" id="pagination"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-series">
+        <div class="section-head"><div><span class="kicker">SERIES</span><h2>سریال‌ها</h2><p>پیگیری قسمت‌ها</p></div><span class="chip" id="seriesChip">۰</span></div>
+        <div class="grid-3" id="seriesGrid"></div>
+      </section>
+
+      <section class="page" id="page-collections">
+        <div class="section-head">
+          <div><span class="kicker">COLLECTIONS</span><h2>کالکشن‌ها</h2><p>گروه‌بندی فیلم‌ها</p></div>
+          <button class="btn btn-gold" id="newCollectionBtn"><i class="fas fa-plus"></i> کالکشن جدید</button>
+        </div>
+        <div class="grid-3" id="collectionsGrid"></div>
+      </section>
+
+      <section class="page" id="page-lists">
+        <div class="section-head">
+          <div><span class="kicker">LISTS</span><h2>لیست‌های سفارشی</h2><p>لیست‌های خودتان را بسازید</p></div>
+          <button class="btn btn-gold" id="newListBtn"><i class="fas fa-plus"></i> لیست جدید</button>
+        </div>
+        <div class="grid-3" id="listsGrid"></div>
+      </section>
+
+      <section class="page" id="page-discovery">
+        <div class="section-head">
+          <div><span class="kicker">DISCOVERY</span><h2>اکتشاف</h2><p>فیلم‌های بعدی را کشف کنید</p></div>
+          <button class="btn btn-gold" id="randomPickBtn"><i class="fas fa-dice"></i> تصادفی</button>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-row">
+            <select class="sel" id="dStatus" style="width:auto"><option value="any">همه وضعیت‌ها</option><option value="plan">در برنامه</option><option value="downloaded">دانلود</option><option value="watching">در حال تماشا</option><option value="completed">تماشا شده</option></select>
+            <select class="sel" id="dType" style="width:auto"><option value="any">همه انواع</option><option value="movie">فیلم</option><option value="series">سریال</option></select>
+            <select class="sel" id="dYear" style="width:auto"><option value="any">همه سال‌ها</option></select>
+            <select class="sel" id="dGenre" style="width:auto"><option value="any">همه ژانرها</option></select>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin:10px 2px" id="discSummary"></div>
+        <div class="grid-3" id="discoveryGrid"></div>
+      </section>
+
+      <section class="page" id="page-achievements">
+        <div class="section-head"><div><span class="kicker">ACHIEVEMENTS</span><h2>دستاوردها</h2><p>پیشرفت خود را دنبال کنید</p></div></div>
+        <div id="achHero"></div>
+        <div class="ach-filters" id="achFilters">
+          <button class="active" data-filter="all">همه</button>
+          <button data-filter="unlocked">بازشده</button>
+          <button data-filter="locked">قفل</button>
+        </div>
+        <div class="ach-grid" id="achGrid"></div>
+      </section>
+
+      <section class="page" id="page-stats">
+        <div class="section-head"><div><span class="kicker">ANALYTICS</span><h2>آمار</h2><p>تحلیل مجموعه</p></div></div>
+        <div id="statsContent"></div>
+      </section>
+
+      <section class="page" id="page-friends">
+        <div class="section-head">
+          <div><span class="kicker">FRIENDS</span><h2>رفقا</h2><p>مقایسه‌ی آرشیو و عادت‌های تماشای پروفایل‌های این دستگاه</p></div>
+          <button class="btn btn-gold" id="friendsManageProfiles"><i class="fas fa-users"></i> مدیریت پروفایل‌ها</button>
+        </div>
+        <div id="friendsContent"></div>
+      </section>
+
+      <section class="page" id="page-journal">
+        <div class="section-head"><div><span class="kicker">JOURNAL</span><h2>ژورنال</h2><p>تاریخچه‌ی فعالیت‌ها</p></div></div>
+        <div class="panel"><div id="journalList"></div></div>
+      </section>
+
+      <section class="page" id="page-tools">
+        <div class="section-head"><div><span class="kicker">TOOLS</span><h2>ابزارها</h2><p>امکانات پیشرفته</p></div></div>
+        <div class="tools-grid" id="toolsGrid"></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="section-head"><div><span class="kicker">SETTINGS</span><h2>تنظیمات</h2><p>شخصی‌سازی</p></div></div>
+        <div class="tools-grid" id="settingsGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="active" data-page="home"><i class="fas fa-house"></i>خانه</button>
+    <button data-page="library"><i class="fas fa-clapperboard"></i>آرشیو</button>
+    <button data-page="discovery"><i class="fas fa-compass"></i>اکتشاف</button>
+    <button data-page="stats"><i class="fas fa-chart-simple"></i>آمار</button>
+    <button data-page="friends"><i class="fas fa-user-group"></i>رفقا</button>
+    <button data-page="settings"><i class="fas fa-gear"></i>تنظیم</button>
+  </nav>
+</div>
+
+<div class="modal" id="editorModal">
+  <div class="modal-dialog">
+    <div class="modal-head"><h3 id="editorTitle">ویرایش</h3><button class="modal-close" data-close="editorModal"><i class="fas fa-times"></i></button></div>
+    <div id="editorBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="posterModal">
+  <div class="modal-dialog">
+    <div class="modal-head"><h3><i class="fas fa-image"></i> استودیو پوستر</h3><button class="modal-close" data-close="posterModal"><i class="fas fa-times"></i></button></div>
+    <div class="pm-grid">
+      <div class="pm-preview"><img id="pmPreview" alt=""></div>
+      <div class="pm-actions">
+        <div class="pm-drop" id="pmDrop"><i class="fas fa-cloud-arrow-up"></i><b>آپلود پوستر</b><span>کلیک یا رها کنید</span></div>
+        <input type="file" id="pmFile" accept="image/*" hidden>
+        <div class="pm-url"><label>یا از URL</label><div><input class="inp" id="pmUrl" placeholder="https://..." dir="ltr"><button class="btn btn-gold btn-sm" id="pmUrlBtn">اعمال</button></div></div>
+        <div class="tmdb-panel" style="margin:0"><h3><i class="fas fa-globe"></i> جستجوی TMDB</h3>
+          <div class="tmdb-search-row"><input class="inp" id="pmSearch" placeholder="نام..." dir="ltr"><button class="btn btn-gold btn-sm" id="pmSearchBtn">جستجو</button></div>
+          <div class="pm-results" id="pmResults"></div>
+        </div>
+        <div class="modal-status" id="pmStatus">آماده</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="episodesModal">
+  <div class="modal-dialog">
+    <div class="modal-head"><h3 id="epTitle">قسمت‌ها</h3><button class="modal-close" data-close="episodesModal"><i class="fas fa-times"></i></button></div>
+    <div id="epBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="modal-dialog">
+    <div class="modal-head"><h3>پروفایل‌ها</h3><button class="modal-close" data-close="profileModal"><i class="fas fa-times"></i></button></div>
+    <div id="profileBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="collectionModal">
+  <div class="modal-dialog">
+    <div class="modal-head"><h3 id="collectionTitle">کالکشن</h3><button class="modal-close" data-close="collectionModal"><i class="fas fa-times"></i></button></div>
+    <div id="collectionBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="listModal">
+  <div class="modal-dialog">
+    <div class="modal-head"><h3 id="listTitle">لیست</h3><button class="modal-close" data-close="listModal"><i class="fas fa-times"></i></button></div>
+    <div id="listBody"></div>
+  </div>
+</div>
+
+<div id="cmdPalette">
+  <div class="cmd-dialog">
+    <div class="cmd-input-wrap"><i class="fas fa-terminal"></i><input class="cmd-input" id="cmdInput" placeholder="دستور یا جستجو..."></div>
+    <div class="cmd-results" id="cmdResults"></div>
+  </div>
+</div>
+
+<div id="cinemaOverlay" role="dialog">
+  <div class="cinema-card">
+    <img class="cinema-poster" id="cinemaPoster" alt="">
+    <h3 id="cinemaTitle">—</h3>
+    <p id="cinemaMeta">—</p>
+    <button class="btn btn-gold" id="cinemaClose" style="width:100%;justify-content:center">بستن</button>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ SAFETY ============ */
+function hideSplashOnce(){
+  var s=document.getElementById('splash');
+  if(s && !s.classList.contains('hide')){
+    s.classList.add('hide');
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 550);
+  }
+}
+window.addEventListener('error', function(e){
+  console.error('CINEMA OS error:', e.message);
+  hideSplashOnce();
+});
+window.addEventListener('unhandledrejection', function(e){
+  console.error('CINEMA OS rejection:', e.reason);
+});
+
+/* ============ CONSTANTS ============ */
+const STORAGE_KEY='cinemaOS_v32';
+const THEME_KEY='cinemaOS_theme_v32';
+const THEMES=['navy','blue','purple','crimson','teal','graphite','yellow','green','rose','light'];
+const STATUS_L={plan:'در برنامه',downloaded:'دانلود شده',watching:'در حال تماشا',completed:'تماشا شده'};
+const TYPE_L={movie:'فیلم',series:'سریال'};
+const PLATFORMS=['','Netflix','Filimo','Namava','Prime Video','Disney+','HBO','Apple TV+','Cinema','Other'];
+const PAGE_SIZE=12;
+const PAGE_T={home:'داشبورد',library:'آرشیو',series:'سریال‌ها',collections:'کالکشن‌ها',lists:'لیست‌ها',discovery:'اکتشاف',achievements:'دستاوردها',stats:'آمار',friends:'رفقا',journal:'ژورنال',tools:'ابزارها',settings:'تنظیمات'};
+const MAX_PROFILES=50;
+
+/* ============ STATE ============ */
+function defaultProfile(name){
+  return {name:name||'پروفایل اصلی', avatar:'', movies:[], collections:[], lists:[], goals:{monthly:10}, watchHistory:[]};
+}
+function defaultState(){
+  return {
+    profiles:{default:defaultProfile('پروفایل اصلی')},
+    currentProfile:'default',
+    settings:{tmdbKey:'', sound:true, grain:false, customTheme:null},
+    filters:{status:'all',type:'all',search:'',sort:'newest'},
+    page:1,
+    discovery:{status:'any',type:'any',year:'any',genre:'any'},
+    achFilter:'all'
+  };
+}
+let state=loadState();
+let historyStack=[]; let futureStack=[];
+
+function normalizeMovie(raw,index){
+  const x=raw&&typeof raw==='object'?raw:{};
+  const allowedStatus=['plan','downloaded','watching','completed'];
+  const allowedType=['movie','series'];
+  const rating=Number(x.rating)||0;
+  return {
+    ...x,
+    id:String(x.id||uid('m_'+index)),
+    title:String(x.title||x.name||'بدون عنوان').trim()||'بدون عنوان',
+    originalTitle:String(x.originalTitle||''),
+    type:allowedType.includes(x.type)?x.type:'movie',
+    status:allowedStatus.includes(x.status)?x.status:'plan',
+    year:String(x.year||''),
+    genres:Array.isArray(x.genres)?x.genres.filter(v=>typeof v==='string'):[],
+    cast:Array.isArray(x.cast)?x.cast.filter(v=>typeof v==='string'):[],
+    director:String(x.director||''),
+    rating:Math.max(0,Math.min(5,rating)),
+    ratings:Object.assign({story:0,acting:0,visuals:0,music:0},x.ratings&&typeof x.ratings==='object'?x.ratings:{}),
+    poster:typeof x.poster==='string'?x.poster:'',
+    overview:String(x.overview||''),notes:String(x.notes||''),
+    pinned:!!x.pinned,platform:String(x.platform||''),companion:String(x.companion||'solo'),
+    rewatchCount:Math.max(0,Number(x.rewatchCount)||0),
+    currentEpisode:Math.max(0,Number(x.currentEpisode)||0),
+    totalEpisodes:Math.max(0,Number(x.totalEpisodes)||0),
+    seasons:Array.isArray(x.seasons)?x.seasons:[],
+    releaseDate:String(x.releaseDate||''),reminderDate:String(x.reminderDate||''),
+    addedAt:Number(x.addedAt)||Date.now(),completedAt:x.completedAt||null,
+    franchise:String(x.franchise||'')
+  };
+}
+function normalizeState(data){
+  const base=defaultState();
+  if(!data||typeof data!=='object')return base;
+  let profiles=data.profiles&&typeof data.profiles==='object'&&!Array.isArray(data.profiles)?data.profiles:null;
+  if(!profiles){
+    const oldMovies=Array.isArray(data.movies)?data.movies:[];
+    profiles={default:Object.assign(defaultProfile('پروفایل اصلی'),{
+      movies:oldMovies,collections:Array.isArray(data.collections)?data.collections:[],
+      lists:Array.isArray(data.lists)?data.lists:[]
+    })};
+  }
+  const cleanProfiles={};
+  Object.keys(profiles).slice(0,MAX_PROFILES).forEach((id,pi)=>{
+    const p=profiles[id]&&typeof profiles[id]==='object'?profiles[id]:{};
+    cleanProfiles[id]={
+      ...defaultProfile(String(p.name||'پروفایل '+(pi+1))),...p,
+      name:String(p.name||'پروفایل '+(pi+1)),
+      avatar:typeof p.avatar==='string'?p.avatar:'',
+      movies:(Array.isArray(p.movies)?p.movies:[]).slice(0,20000).map(normalizeMovie),
+      collections:Array.isArray(p.collections)?p.collections:[],
+      lists:Array.isArray(p.lists)?p.lists:[],
+      goals:Object.assign({monthly:10},p.goals&&typeof p.goals==='object'?p.goals:{}),
+      watchHistory:Array.isArray(p.watchHistory)?p.watchHistory:[]
+    };
+  });
+  if(!cleanProfiles.default)cleanProfiles.default=defaultProfile('پروفایل اصلی');
+  const currentProfile=cleanProfiles[data.currentProfile]?data.currentProfile:'default';
+  const filters=Object.assign({},base.filters,data.filters||{});
+  if(!['all','plan','downloaded','watching','completed'].includes(filters.status))filters.status='all';
+  if(!['all','movie','series'].includes(filters.type))filters.type='all';
+  if(!['newest','oldest','title','rating','year'].includes(filters.sort))filters.sort='newest';
+  return {
+    ...base,...data,profiles:cleanProfiles,currentProfile,
+    settings:Object.assign({},base.settings,data.settings||{},(!data.settings&&data.tmdbKey?{tmdbKey:String(data.tmdbKey)}:{})),
+    filters,discovery:Object.assign({},base.discovery,data.discovery||{}),
+    page:Math.max(1,Number(data.page)||1)
+  };
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return defaultState();
+    return normalizeState(JSON.parse(raw));
+  }catch(e){console.warn('State load failed:',e);return defaultState();}
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('حافظه پر است','warn'); }
+}
+function profile(){ return state.profiles[state.currentProfile] || state.profiles.default; }
+function movies(){ return profile().movies || []; }
+
+/* ============ UNDO / REDO ============ */
+function undo(){
+  if(!historyStack.length){ toast('چیزی نیست','warn'); return; }
+  futureStack.push(JSON.stringify(state));
+  state=JSON.parse(historyStack.pop());
+  saveState(); renderCurrentPage(); updateCounts();
+  toast('واگرد شد');
+}
+function redo(){
+  if(!futureStack.length){ toast('چیزی نیست','warn'); return; }
+  historyStack.push(JSON.stringify(state));
+  state=JSON.parse(futureStack.pop());
+  saveState(); renderCurrentPage(); updateCounts();
+  toast('ازنو شد');
+}
+function mutate(fn){
+  const before=JSON.stringify(state);
+  try{
+    fn();
+    state=normalizeState(state);
+    historyStack.push(before);
+    if(historyStack.length>20)historyStack.shift();
+    futureStack=[];
+    saveState();
+    return true;
+  }catch(e){
+    try{state=normalizeState(JSON.parse(before));}catch(_){state=defaultState();}
+    console.error('Mutation rolled back:',e);
+    toast('تغییر ذخیره نشد؛ اطلاعات قبلی حفظ شد','error');
+    return false;
+  }
+}
+
+/* ============ UTILS ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(p){ return (p||'m')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function fa(n){ return Number(n||0).toLocaleString('fa-IR'); }
+function debounce(fn,ms){ ms=ms||200; let t; return function(){ const a=arguments, s=this; clearTimeout(t); t=setTimeout(()=>fn.apply(s,a),ms); }; }
+function toast(msg,type){
+  const c=$('#toastContainer'); if(!c) return;
+  const t=document.createElement('div');
+  t.className='toast'+(type==='warn'?' warn':type==='error'?' error':'');
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .25s'; setTimeout(()=>t.remove(),260); }, 2200);
+}
+function fmtDate(ts){
+  if(!ts) return '—';
+  try{ return new Date(ts).toLocaleDateString('fa-IR',{year:'numeric',month:'short',day:'numeric'}); }
+  catch(_){ return '—'; }
+}
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function normalizeSearchText(value){return String(value==null?'':value).toLocaleLowerCase().replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[ۀة]/g,'ه').replace(/\s+/g,' ').trim();}
+
+function placeholder(title){
+  const t=(title||'?').slice(0,18);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">'
+    +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+    +'<stop offset="0" stop-color="#1a2940"/>'
+    +'<stop offset="1" stop-color="#0a1220"/>'
+    +'</linearGradient></defs>'
+    +'<rect width="300" height="450" fill="url(#g)"/>'
+    +'<circle cx="150" cy="180" r="40" fill="none" stroke="#d9b873" stroke-width="3" opacity="0.6"/>'
+    +'<circle cx="150" cy="180" r="8" fill="#d9b873" opacity="0.6"/>'
+    +'<text x="150" y="280" font-family="sans-serif" font-size="15" fill="#f6f3ec" text-anchor="middle" font-weight="bold">'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'
+    +'<text x="150" y="305" font-family="sans-serif" font-size="10" fill="#9aabc1" text-anchor="middle" letter-spacing="3">CINEMA OS</text>'
+    +'</svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+window.cosPlaceholder = placeholder;
+
+/* ============ SOUND ============ */
+let audioCtx=null;
+function playSound(type){
+  if(!state.settings.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const now=audioCtx.currentTime;
+    const notes={click:[[440,.03]],complete:[[523,.05],[659,.05],[784,.07]],delete:[[400,.05],[300,.07]]}[type];
+    if(!notes) return;
+    let t=now;
+    notes.forEach(([freq,dur])=>{
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+dur);
+      t+=dur;
+    });
+  }catch(e){}
+}
+
+/* ============ THEME ============ */
+function applyTheme(theme){
+  if(THEMES.indexOf(theme)===-1) theme='navy';
+  document.documentElement.setAttribute('data-theme',theme);
+  try{ localStorage.setItem(THEME_KEY,theme); }catch(_){}
+  const sel=$('#themeSelect'); if(sel) sel.value=theme;
+  applyCustomTheme();
+}
+function applyCustomTheme(){
+  const ct=state.settings.customTheme;
+  const root=document.documentElement;
+  if(ct && ct.enabled){
+    root.style.setProperty('--accent',ct.accent);
+    root.style.setProperty('--gold',ct.accent);
+    root.style.setProperty('--gold2',ct.accent);
+    root.style.setProperty('--bg',ct.bg);
+    root.style.setProperty('--panel',ct.panel);
+    root.style.setProperty('--panel2',ct.panel2);
+    root.style.setProperty('--white',ct.text);
+  }else{
+    ['--accent','--gold','--gold2','--bg','--panel','--panel2','--white'].forEach(p=>root.style.removeProperty(p));
+  }
+}
+function initTheme(){
+  let saved='navy';
+  try{ saved=localStorage.getItem(THEME_KEY)||'navy'; }catch(_){}
+  applyTheme(saved);
+  const sel=$('#themeSelect');
+  if(sel) sel.addEventListener('change',e=>{
+    if(state.settings.customTheme&&state.settings.customTheme.enabled){mutate(()=>{state.settings.customTheme=null;});}
+    applyTheme(e.target.value);
+  });
+}
+
+/* ============ SPLASH ============ */
+function initSplash(){ setTimeout(hideSplashOnce, 1500); }
+
+/* ============ NAVIGATION ============ */
+let currentPage='home';
+function goToPage(page){
+  if(!PAGE_T[page]) page='home';
+  try{ history.replaceState(null,'','#'+page); }catch(_){}
+  currentPage=page;
+  $$('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+page));
+  $$('.nav').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
+  $$('.mobile-nav button').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
+  const pt=$('#pageTitle'); if(pt) pt.textContent=PAGE_T[page];
+  const sb=$('#sidebar'); if(sb) sb.classList.remove('open');
+  try{ renderCurrentPage(); }catch(e){ console.error('Render error:', e); }
+  window.scrollTo({top:0});
+}
+function renderCurrentPage(){
+  const hashPage=(location.hash||'#home').slice(1);
+  let target=PAGE_T[currentPage]?currentPage:(PAGE_T[hashPage]?hashPage:'home');
+  currentPage=target;
+  try{
+    switch(target){
+      case 'home': renderHome(); break;
+      case 'library': renderLibrary(); break;
+      case 'series': renderSeries(); break;
+      case 'collections': renderCollections(); break;
+      case 'lists': renderLists(); break;
+      case 'discovery': renderDiscovery(); break;
+      case 'achievements': renderAchievements(); break;
+      case 'stats': renderStats(); break;
+      case 'friends': renderFriends(); break;
+      case 'journal': renderJournal(); break;
+      case 'tools': renderTools(); break;
+      case 'settings': renderSettings(); break;
+    }
+  }catch(e){ console.error('Page render error:', e); }
+  try{ updateCounts(); }catch(e){ console.error(e); }
+}
+function initNav(){
+  $$('.nav').forEach(b=>b.addEventListener('click',()=>{ playSound('click'); goToPage(b.dataset.page); }));
+  $$('.mobile-nav button').forEach(b=>b.addEventListener('click',()=>{ playSound('click'); goToPage(b.dataset.page); }));
+  $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>goToPage(b.dataset.goto)));
+  const mt=$('#menuToggle'); if(mt) mt.addEventListener('click',()=>{ const sb=$('#sidebar'); if(sb) sb.classList.toggle('open'); });
+  document.addEventListener('click', e=>{
+    const sb=$('#sidebar'); if(!sb) return;
+    if(sb.classList.contains('open') && !sb.contains(e.target) && !(e.target.closest('#menuToggle'))){
+      sb.classList.remove('open');
+    }
+  });
+  const initial=(location.hash||'#home').slice(1);
+  goToPage(PAGE_T[initial]?initial:'home');
+}
+function updateCounts(){
+  try{
+    const m=movies();
+    const set=(id,val)=>{ const e=$(id); if(e) e.textContent=val; };
+    set('#cAll', fa(m.length));
+    set('#cSeries', fa(m.filter(x=>x.type==='series').length));
+    set('#cColl', fa((profile().collections||[]).length));
+    set('#cAch', fa(getAchievements().filter(a=>a.unlocked).length));
+    set('#profileName', profile().name);
+    const avatar=$('#profileAvatar');
+    if(avatar) avatar.innerHTML=profileAvatarMarkup(profile());
+  }catch(e){ console.error(e); }
+}
+function profileAvatarMarkup(p){
+  const initial=esc((p&&p.name||'A').trim().charAt(0).toUpperCase()||'A');
+  return `<span>${initial}</span>${p&&p.avatar?`<img src="${esc(p.avatar)}" alt="" onerror="this.remove()">`:''}`;
+}
+
+/* ============ STATS ============ */
+function computeStats(movieList=movies()){
+  const m=movieList;
+  const total=m.length;
+  const moviesN=m.filter(x=>x.type==='movie').length;
+  const seriesN=m.filter(x=>x.type==='series').length;
+  const completed=m.filter(x=>x.status==='completed').length;
+  const watching=m.filter(x=>x.status==='watching').length;
+  const plan=m.filter(x=>x.status==='plan').length;
+  const downloaded=m.filter(x=>x.status==='downloaded').length;
+  const rated=m.filter(x=>(x.rating||0)>0);
+  const avgRating=rated.length?(rated.reduce((s,x)=>s+(x.rating||0),0)/rated.length).toFixed(1):'0';
+  const totalEp=m.reduce((s,x)=>s+(x.totalEpisodes||0),0);
+  const watchedEp=m.reduce((s,x)=>s+(x.currentEpisode||0),0);
+  const genres={};
+  m.forEach(x=>(x.genres||[]).forEach(g=>genres[g]=(genres[g]||0)+1));
+  const years={};
+  m.forEach(x=>{ if(x.year) years[x.year]=(years[x.year]||0)+1; });
+  return {total,moviesN,seriesN,completed,watching,plan,downloaded,avgRating,totalEp,watchedEp,genres,years,ratedCount:rated.length};
+}
+function getFilmOfDay(){
+  const m=movies();
+  if(!m.length) return null;
+  const seed=todayStr().replace(/-/g,'');
+  let hash=0;
+  for(let i=0;i<seed.length;i++) hash+=seed.charCodeAt(i);
+  return m[hash % m.length];
+}
+
+/* ============ HOME ============ */
+function renderHome(){
+  const s=computeStats();
+  const stats=[
+    {icon:'fa-clapperboard',label:'کل آرشیو',value:s.total,foot:fa(s.moviesN)+' فیلم · '+fa(s.seriesN)+' سریال'},
+    {icon:'fa-circle-check',label:'تماشا شده',value:s.completed,foot:s.total?fa(Math.round(s.completed/s.total*100))+'٪':'—'},
+    {icon:'fa-eye',label:'در حال تماشا',value:s.watching,foot:fa(s.watchedEp)+'/'+fa(s.totalEp)+' قسمت'},
+    {icon:'fa-star',label:'میانگین',value:s.avgRating,foot:fa(s.ratedCount)+' امتیاز',isFloat:true}
+  ];
+  $('#homeStats').innerHTML=stats.map(x=>`
+    <div class="stat-card">
+      <div class="stat-top"><span>${esc(x.label)}</span><i class="fas ${x.icon} stat-icon"></i></div>
+      <div class="stat-value">${x.isFloat?x.value:fa(x.value)}</div>
+      <div class="stat-foot">${x.foot}</div>
+    </div>`).join('');
+
+  const cont=movies().filter(m=>m.status==='watching'||(m.type==='series'&&(m.currentEpisode||0)>0&&m.status!=='completed')).slice(0,8);
+  $('#homeContinue').innerHTML=cont.length?cont.map(miniPoster).join(''):'<div class="empty" style="flex:1"><i class="fas fa-play"></i><b>موردی نیست</b></div>';
+
+  const recent=movies().slice().sort((a,b)=>(b.addedAt||0)-(a.addedAt||0)).slice(0,8);
+  $('#homeRecent').innerHTML=recent.length?recent.map(miniPoster).join(''):'<div class="empty" style="flex:1"><i class="fas fa-film"></i><b>خالی</b></div>';
+
+  const quick=[
+    {icon:'fa-plus',label:'افزودن',act:'add'},
+    {icon:'fa-compass',label:'اکتشاف',goto:'discovery'},
+    {icon:'fa-trophy',label:'دستاوردها',goto:'achievements'},
+    {icon:'fa-chart-simple',label:'آمار',goto:'stats'},
+    {icon:'fa-layer-group',label:'کالکشن‌ها',goto:'collections'},
+    {icon:'fa-list',label:'لیست‌ها',goto:'lists'}
+  ];
+  $('#homeQuick').innerHTML=quick.map(q=>`<button data-quick="${q.act||''}" data-goto="${q.goto||''}"><i class="fas ${q.icon}"></i>${q.label}</button>`).join('');
+  $$('#homeQuick button').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.quick==='add'){
+      goToPage('library');
+      setTimeout(()=>{ const f=$('#fTitle'); if(f){ f.focus(); f.scrollIntoView({block:'center'}); } },200);
+    } else goToPage(b.dataset.goto);
+  }));
+
+  const f=getFilmOfDay();
+  if(f){
+    $('#homeFilmOfDay').innerHTML=`
+      <div class="film-of-day">
+        <img src="${esc(f.poster||placeholder(f.title))}" alt="" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+        <div class="film-of-day-info">
+          <span class="badge">فیلم امروز</span>
+          <h4>${esc(f.title)}</h4>
+          <p>${esc(f.year||'—')} · ${esc(TYPE_L[f.type])}${f.rating?' · ★ '+f.rating:''}</p>
+          <button class="btn btn-glass btn-sm" data-open="${esc(f.id)}"><i class="fas fa-eye"></i> مشاهده</button>
+        </div>
+      </div>`;
+    const ob=$('#homeFilmOfDay [data-open]');
+    if(ob) ob.addEventListener('click',()=>{ if(f) openEditor(f.id); });
+  } else {
+    $('#homeFilmOfDay').innerHTML='<div class="empty"><i class="fas fa-magic"></i><b>خالی</b>فیلم اضافه کنید</div>';
+  }
+  bindMiniPosters();
+}
+function miniPoster(m){
+  return `<div class="mini-poster" data-mini="${esc(m.id)}">
+    <img src="${esc(m.poster||placeholder(m.title))}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+    <b title="${esc(m.title)}">${esc(m.title)}</b>
+    <small>${esc(m.year||'—')}</small>
+  </div>`;
+}
+function bindMiniPosters(){
+  $$('[data-mini]').forEach(el=>el.addEventListener('click',()=>{
+    const m=movies().find(x=>x.id===el.dataset.mini);
+    if(m) openEditor(m.id);
+  }));
+}
+
+/* ============ LIBRARY ============ */
+function getFiltered(){
+  const f=state.filters;
+  let list=movies().slice();
+  if(f.status!=='all') list=list.filter(m=>m.status===f.status);
+  if(f.type!=='all') list=list.filter(m=>m.type===f.type);
+  if(f.search && f.search.trim()){
+    const q=normalizeSearchText(f.search);
+    list=list.filter(m=>[m.title,m.originalTitle,m.director,...(Array.isArray(m.cast)?m.cast:[]),...(Array.isArray(m.genres)?m.genres:[])].some(v=>normalizeSearchText(v).includes(q)));
+  }
+  const cmp={
+    newest:(a,b)=>(b.addedAt||0)-(a.addedAt||0),
+    oldest:(a,b)=>(a.addedAt||0)-(b.addedAt||0),
+    title:(a,b)=>(a.title||'').localeCompare(b.title||'','fa'),
+    rating:(a,b)=>(b.rating||0)-(a.rating||0),
+    year:(a,b)=>(parseInt(b.year)||0)-(parseInt(a.year)||0)
+  }[f.sort] || ((a,b)=>(b.addedAt||0)-(a.addedAt||0));
+  list.sort((a,b)=>{
+    if(a.pinned&&!b.pinned) return -1;
+    if(!a.pinned&&b.pinned) return 1;
+    return cmp(a,b);
+  });
+  return list;
+}
+function renderLibrary(){
+  const fs=$('#filterSearch'); if(fs && document.activeElement!==fs) fs.value=state.filters.search||'';
+  const gs=$('#globalSearch'); if(gs && document.activeElement!==gs) gs.value=state.filters.search||'';
+  const ss=$('#sortSelect'); if(ss) ss.value=state.filters.sort||'newest';
+  $$('#statusPills .pill').forEach(p=>p.classList.toggle('active', p.dataset.status===state.filters.status));
+  $$('#typePills .pill').forEach(p=>p.classList.toggle('active', p.dataset.type===state.filters.type));
+
+  const all=movies();
+  const setP=(id,val)=>{ const e=$(id); if(e) e.textContent=fa(val); };
+  setP('#pAll', all.length);
+  setP('#pPlan', all.filter(m=>m.status==='plan').length);
+  setP('#pDown', all.filter(m=>m.status==='downloaded').length);
+  setP('#pWatch', all.filter(m=>m.status==='watching').length);
+  setP('#pComp', all.filter(m=>m.status==='completed').length);
+  const chip=$('#libChip'); if(chip) chip.textContent=fa(all.length)+' آیتم';
+
+  const filtered=getFiltered();
+  const totalPages=Math.max(1, Math.ceil(filtered.length/PAGE_SIZE));
+  if(state.page>totalPages) state.page=totalPages;
+  if(state.page<1) state.page=1;
+  const start=(state.page-1)*PAGE_SIZE;
+  const items=filtered.slice(start, start+PAGE_SIZE);
+
+  $('#cardsGrid').innerHTML = items.length
+    ? items.map((m,i)=>cardHTML(m,i)).join('')
+    : `<div class="empty"><i class="fas fa-inbox"></i><b>${movies().length?'نتیجه‌ای نیست':'آرشیو خالی'}</b>${movies().length?'فیلتر را تغییر دهید':'فیلم اضافه کنید'}</div>`;
+
+  renderPagination(totalPages);
+  bindCardEvents();
+}
+function cardHTML(m,i){
+  const poster=m.poster||placeholder(m.title);
+  return `<div class="movie-card ${m.pinned?'pinned':''}" data-id="${esc(m.id)}" tabindex="0">
+    <div class="poster-container">
+      <span class="type-badge">${m.type==='series'?'📺':'🎬'}</span>
+      <button class="pin-btn ${m.pinned?'active':''}" data-act="pin" title="پین"><i class="fas fa-thumbtack"></i></button>
+      <img class="poster-img" src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+      <button class="cos-poster-find" data-act="poster"><i class="fas fa-image"></i> پوستر</button>
+    </div>
+    <div class="card-content">
+      <div class="movie-title">${esc(m.title)}</div>
+      <div class="movie-meta">
+        ${m.year?`<span>${esc(m.year)}</span>`:''}
+        ${m.rating?`<span style="color:var(--gold)">★ ${m.rating}</span>`:''}
+        ${m.type==='series'&&m.totalEpisodes?`<span>${m.currentEpisode||0}/${m.totalEpisodes}</span>`:''}
+      </div>
+      <select class="status-select status-${m.status}" data-act="status">
+        ${Object.keys(STATUS_L).map(k=>`<option value="${k}" ${m.status===k?'selected':''}>${STATUS_L[k]}</option>`).join('')}
+      </select>
+      <div class="card-actions">
+        <button class="btn-watched" data-act="complete" title="تماشا شد"><i class="fas fa-check"></i></button>
+        <button data-act="edit" title="ویرایش"><i class="fas fa-pen"></i></button>
+        <button class="btn-delete" data-act="delete" title="حذف"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderPagination(total){
+  const c=$('#pagination'); if(!c) return;
+  if(total<=1){ c.innerHTML=''; return; }
+  let html='';
+  html+=`<button class="page-btn" data-page="${state.page-1}" ${state.page<=1?'disabled':''}><i class="fas fa-chevron-right"></i></button>`;
+  let start=Math.max(1, state.page-2);
+  let end=Math.min(total, start+4);
+  if(end-start+1<5) start=Math.max(1, end-4);
+  if(start>1) html+=`<button class="page-btn" data-page="1">۱</button>`+(start>2?'<span class="page-btn" style="border:0;background:none">…</span>':'');
+  for(let i=start;i<=end;i++) html+=`<button class="page-btn ${i===state.page?'active':''}" data-page="${i}">${fa(i)}</button>`;
+  if(end<total) html+=(end<total-1?'<span class="page-btn" style="border:0;background:none">…</span>':'')+`<button class="page-btn" data-page="${total}">${fa(total)}</button>`;
+  html+=`<button class="page-btn" data-page="${state.page+1}" ${state.page>=total?'disabled':''}><i class="fas fa-chevron-left"></i></button>`;
+  c.innerHTML=html;
+  $$('.page-btn[data-page]', c).forEach(b=>b.addEventListener('click',()=>{
+    if(b.disabled) return;
+    state.page=parseInt(b.dataset.page,10);
+    renderLibrary();
+    window.scrollTo({top:0});
+  }));
+}
+function bindCardEvents(){
+  $$('.movie-card').forEach(card=>{
+    const id=card.dataset.id;
+    card.addEventListener('click', e=>{
+      const target=e.target.closest('[data-act]');
+      if(target){
+        e.stopPropagation();
+        const act=target.dataset.act;
+        if(act==='status') return;
+        handleCardAction(id, act);
+      } else {
+        openEditor(id);
+      }
+    });
+    card.addEventListener('keydown', e=>{
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openEditor(id); }
+    });
+  });
+  $$('.status-select').forEach(sel=>{
+    sel.addEventListener('change', e=>{
+      e.stopPropagation();
+      const card=e.target.closest('.movie-card');
+      if(!card) return;
+      const id=card.dataset.id;
+      mutate(()=>{
+        const m=movies().find(x=>x.id===id);
+        if(!m) return;
+        m.status=e.target.value;
+        if(m.status==='completed'){
+          m.completedAt=Date.now();
+          if(m.type==='series' && m.totalEpisodes) m.currentEpisode=m.totalEpisodes;
+        }
+      });
+      toast('وضعیت به‌روزرسانی شد');
+      renderLibrary();
+    });
+  });
+}
+function handleCardAction(id, act){
+  const m=movies().find(x=>x.id===id);
+  if(!m) return;
+  playSound('click');
+  if(act==='pin'){
+    mutate(()=>{ m.pinned=!m.pinned; });
+    renderLibrary();
+  } else if(act==='complete'){
+    mutate(()=>{
+      m.status='completed';
+      m.completedAt=Date.now();
+      if(m.type==='series' && m.totalEpisodes) m.currentEpisode=m.totalEpisodes;
+    });
+    confettiBurst(); playSound('complete');
+    toast('تماشا شد');
+    renderLibrary();
+  } else if(act==='edit'){
+    openEditor(id);
+  } else if(act==='delete'){
+    if(confirm('«'+m.title+'» حذف شود؟')){
+      mutate(()=>{ profile().movies=movies().filter(x=>x.id!==id); });
+      playSound('delete');
+      toast('حذف شد');
+      renderLibrary(); updateCounts();
+    }
+  } else if(act==='poster'){
+    openPosterModal(id);
+  }
+}
+
+/* ============ EDITOR MODAL ============ */
+function openEditor(id){
+  playSound('click');
+  const m=movies().find(x=>x.id===id);
+  if(!m) return;
+  $('#editorTitle').textContent='ویرایش: '+m.title;
+  const ratings=m.ratings||{story:0,acting:0,visuals:0,music:0};
+  $('#editorBody').innerHTML=`
+    <div class="editor-grid">
+      <div class="editor-poster">
+        <img src="${esc(m.poster||placeholder(m.title))}" alt="" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+        <button class="btn btn-glass btn-sm" id="editPosterBtn" style="justify-content:center"><i class="fas fa-image"></i> تغییر پوستر</button>
+      </div>
+      <div class="editor-fields">
+        <div class="fr"><label>عنوان</label><input class="inp" id="eTitle" value="${esc(m.title)}"></div>
+        <div class="grid-2">
+          <div class="fr"><label>نوع</label><select class="sel" id="eType">
+            <option value="movie" ${m.type==='movie'?'selected':''}>فیلم</option>
+            <option value="series" ${m.type==='series'?'selected':''}>سریال</option>
+          </select></div>
+          <div class="fr"><label>وضعیت</label><select class="sel" id="eStatus">
+            ${Object.keys(STATUS_L).map(k=>`<option value="${k}" ${m.status===k?'selected':''}>${STATUS_L[k]}</option>`).join('')}
+          </select></div>
+        </div>
+        <div class="grid-2">
+          <div class="fr"><label>سال</label><input class="inp" id="eYear" value="${esc(m.year||'')}"></div>
+          <div class="fr"><label>کارگردان</label><input class="inp" id="eDirector" value="${esc(m.director||'')}"></div>
+        </div>
+        <div class="fr"><label>بازیگران (با کاما)</label><input class="inp" id="eCast" value="${esc((m.cast||[]).join(', '))}"></div>
+        <div class="fr"><label>ژانرها (با کاما)</label><input class="inp" id="eGenres" value="${esc((m.genres||[]).join(', '))}"></div>
+        <div class="grid-2">
+          <div class="fr"><label>امتیاز</label><input class="inp" id="eRating" type="number" min="0" max="5" step="0.5" value="${m.rating||0}"></div>
+          <div class="fr"><label>تماشای مجدد</label><input class="inp" id="eRewatch" type="number" min="0" value="${m.rewatchCount||0}"></div>
+        </div>
+        <div class="grid-2">
+          <div class="fr"><label>پلتفرم</label><select class="sel" id="ePlatform">
+            ${PLATFORMS.map(p=>`<option value="${esc(p)}" ${m.platform===p?'selected':''}>${esc(p||'—')}</option>`).join('')}
+          </select></div>
+          <div class="fr"><label>تماشا با</label><select class="sel" id="eCompanion">
+            <option value="solo" ${m.companion==='solo'?'selected':''}>تنها</option>
+            <option value="family" ${m.companion==='family'?'selected':''}>خانواده</option>
+            <option value="friends" ${m.companion==='friends'?'selected':''}>دوستان</option>
+            <option value="cinema" ${m.companion==='cinema'?'selected':''}>سینما</option>
+          </select></div>
+        </div>
+        <div class="grid-2">
+          <div class="fr"><label>تاریخ اکران</label><input class="inp" id="eReleaseDate" type="date" value="${esc(m.releaseDate||'')}"></div>
+          <div class="fr"><label>یادآوری</label><input class="inp" id="eReminder" type="date" value="${esc(m.reminderDate||'')}"></div>
+        </div>
+        <div class="fr"><label>امتیاز چندمعیاری</label>
+          <div class="multi-rating">
+            <div><label>داستان</label><input type="number" min="0" max="5" step="0.5" data-mr="story" value="${ratings.story||0}"></div>
+            <div><label>بازیگری</label><input type="number" min="0" max="5" step="0.5" data-mr="acting" value="${ratings.acting||0}"></div>
+            <div><label>جلوه‌ها</label><input type="number" min="0" max="5" step="0.5" data-mr="visuals" value="${ratings.visuals||0}"></div>
+            <div><label>موسیقی</label><input type="number" min="0" max="5" step="0.5" data-mr="music" value="${ratings.music||0}"></div>
+          </div>
+        </div>
+        ${m.type==='series'?`
+        <div class="grid-2">
+          <div class="fr"><label>کل قسمت‌ها</label><input class="inp" id="eTotalEp" type="number" min="0" value="${m.totalEpisodes||0}"></div>
+          <div class="fr"><label>تماشا شده</label><input class="inp" id="eCurEp" type="number" min="0" value="${m.currentEpisode||0}"></div>
+        </div>
+        <button class="btn btn-glass btn-sm" id="editSeasonsBtn"><i class="fas fa-list"></i> مدیریت فصل‌ها</button>
+        `:''}
+        <div class="fr"><label>خلاصه</label><textarea class="ta" id="eOverview">${esc(m.overview||'')}</textarea></div>
+        <div class="fr"><label>یادداشت</label><textarea class="ta" id="eNotes">${esc(m.notes||'')}</textarea></div>
+        <div class="fr"><label>کالکشن / فرانچایز</label><input class="inp" id="eFranchise" value="${esc(m.franchise||'')}" placeholder="مثلاً MCU"></div>
+        <div style="display:flex;gap:7px;margin-top:7px">
+          <button class="btn btn-gold" id="eSave" style="flex:1;justify-content:center"><i class="fas fa-check"></i> ذخیره</button>
+          <button class="btn btn-glass" data-close="editorModal"><i class="fas fa-times"></i></button>
+        </div>
+      </div>
+    </div>`;
+  $('#editorModal').classList.add('show');
+
+  $('#editPosterBtn').addEventListener('click',()=>{ closeModal('editorModal'); openPosterModal(id); });
+  $('#eSave').addEventListener('click',()=>{
+    mutate(()=>{
+      m.title=$('#eTitle').value.trim()||m.title;
+      m.type=$('#eType').value;
+      m.status=$('#eStatus').value;
+      m.year=$('#eYear').value.trim();
+      m.director=$('#eDirector').value.trim();
+      m.cast=$('#eCast').value.split(',').map(s=>s.trim()).filter(Boolean);
+      m.genres=$('#eGenres').value.split(',').map(s=>s.trim()).filter(Boolean);
+      m.rating=parseFloat($('#eRating').value)||0;
+      m.rewatchCount=parseInt($('#eRewatch').value)||0;
+      m.platform=$('#ePlatform').value;
+      m.companion=$('#eCompanion').value;
+      m.releaseDate=$('#eReleaseDate').value;
+      m.reminderDate=$('#eReminder').value;
+      m.overview=$('#eOverview').value.trim();
+      m.notes=$('#eNotes').value.trim();
+      m.franchise=$('#eFranchise').value.trim();
+      const mr={};
+      $$('[data-mr]').forEach(inp=>mr[inp.dataset.mr]=parseFloat(inp.value)||0);
+      m.ratings=mr;
+      const vals=Object.values(mr).filter(v=>v>0);
+      if(vals.length) m.rating=parseFloat((vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1));
+      const epT=$('#eTotalEp'); if(epT) m.totalEpisodes=parseInt(epT.value)||0;
+      const epC=$('#eCurEp'); if(epC) m.currentEpisode=parseInt(epC.value)||0;
+    });
+    playSound('complete');
+    toast('ذخیره شد');
+    closeModal('editorModal');
+    renderCurrentPage();
+  });
+  const sb=$('#editSeasonsBtn');
+  if(sb) sb.addEventListener('click',()=>{ closeModal('editorModal'); openEpisodesModal(id); });
+}
+
+/* ============ POSTER MODAL ============ */
+let pmMovieId=null;
+function openPosterModal(id){
+  pmMovieId=id;
+  const m=movies().find(x=>x.id===id);
+  if(!m) return;
+  $('#pmPreview').src=m.poster||placeholder(m.title);
+  $('#pmUrl').value='';
+  $('#pmSearch').value='';
+  $('#pmResults').innerHTML='';
+  $('#pmStatus').textContent='آماده';
+  $('#posterModal').classList.add('show');
+}
+function initPosterModal(){
+  const drop=$('#pmDrop'), file=$('#pmFile');
+  if(!drop||!file) return;
+  drop.addEventListener('click',()=>file.click());
+  drop.addEventListener('dragover',e=>e.preventDefault());
+  drop.addEventListener('drop',e=>{ e.preventDefault(); if(e.dataTransfer.files[0]) handlePosterFile(e.dataTransfer.files[0]); });
+  file.addEventListener('change',e=>{ if(e.target.files[0]) handlePosterFile(e.target.files[0]); });
+  $('#pmUrlBtn').addEventListener('click',()=>{
+    const url=$('#pmUrl').value.trim(); if(!url) return;
+    const m=movies().find(x=>x.id===pmMovieId); if(!m) return;
+    mutate(()=>{ m.poster=url; });
+    $('#pmPreview').src=url;
+    $('#pmStatus').textContent='پوستر اعمال شد';
+  });
+  $('#pmSearchBtn').addEventListener('click',()=>tmdbSearch($('#pmSearch').value,'poster'));
+  $('#pmSearch').addEventListener('keydown',e=>{ if(e.key==='Enter') tmdbSearch($('#pmSearch').value,'poster'); });
+}
+async function handlePosterFile(file){
+  if(!file.type.startsWith('image/')){ toast('تصویر لازم است','warn'); return; }
+  try{
+    const data=await resizeImage(file,500,750);
+    const m=movies().find(x=>x.id===pmMovieId); if(!m) return;
+    mutate(()=>{ m.poster=data; });
+    $('#pmPreview').src=data;
+    $('#pmStatus').textContent='پوستر بارگذاری شد';
+    toast('ذخیره شد');
+  }catch(e){ $('#pmStatus').textContent='خطا'; }
+}
+function resizeImage(file,maxW,maxH){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        let w=img.width, h=img.height;
+        const r=Math.min(maxW/w, maxH/h, 1);
+        w=Math.round(w*r); h=Math.round(h*r);
+        const c=document.createElement('canvas');
+        c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(c.toDataURL('image/jpeg',0.8));
+      };
+      img.onerror=reject;
+      img.src=ev.target.result;
+    };
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============ EPISODES ============ */
+let epMovieId=null;
+function openEpisodesModal(id){
+  epMovieId=id;
+  const m=movies().find(x=>x.id===id);
+  if(!m) return;
+  if(!m.seasons || !m.seasons.length){
+    m.seasons=[{number:1, episodes:m.totalEpisodes||10, watched:m.currentEpisode||0}];
+    saveState();
+  }
+  if(!m.activeSeason) m.activeSeason=1;
+  $('#epTitle').textContent='فصل‌های '+m.title;
+  renderEpisodesBody();
+  $('#episodesModal').classList.add('show');
+}
+function renderEpisodesBody(){
+  const m=movies().find(x=>x.id===epMovieId);
+  if(!m) return;
+  const active=m.seasons.find(s=>s.number===m.activeSeason) || m.seasons[0];
+  const totalEp=m.seasons.reduce((s,x)=>s+x.episodes,0);
+  const watchedEp=m.seasons.reduce((s,x)=>s+x.watched,0);
+  $('#epBody').innerHTML=`
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px">پیشرفت: ${fa(watchedEp)} از ${fa(totalEp)}</div>
+    <div class="season-tabs">
+      ${m.seasons.map(s=>`<button class="${s.number===m.activeSeason?'active':''}" data-season="${s.number}">فصل ${fa(s.number)} (${fa(s.watched)}/${fa(s.episodes)})</button>`).join('')}
+      <button data-add-season><i class="fas fa-plus"></i> فصل</button>
+    </div>
+    ${active?`
+      <div style="display:flex;gap:7px;align-items:center;margin:10px 0">
+        <label style="font-size:10px;color:var(--muted)">تعداد قسمت‌ها:</label>
+        <input class="inp" type="number" min="1" value="${active.episodes}" style="width:70px" data-season-ep="${active.number}">
+      </div>
+      <div class="ep-grid">
+        ${Array.from({length:active.episodes}, (_,i)=>`
+          <button class="ep-btn ${i<active.watched?'watched':''}" data-ep="${i+1}" data-season="${active.number}">${fa(i+1)}</button>
+        `).join('')}
+      </div>
+    `:'<div class="empty">فصلی نیست</div>'}`;
+  $$('#epBody [data-season], #epBody [data-add-season]').forEach(b=>b.addEventListener('click',e=>{
+    if(b.dataset.addSeason!==undefined){
+      const max=m.seasons.reduce((s,x)=>Math.max(s,x.number),0);
+      mutate(()=>{ m.seasons.push({number:max+1, episodes:10, watched:0}); m.activeSeason=max+1; });
+      renderEpisodesBody(); return;
+    }
+    const num=parseInt(b.dataset.season,10);
+    if(b.dataset.ep!==undefined){
+      const ep=parseInt(b.dataset.ep,10);
+      const s=m.seasons.find(x=>x.number===num);
+      if(s){
+        mutate(()=>{
+          if(ep>s.watched) s.watched=ep;
+          else if(ep===s.watched) s.watched=Math.max(0,ep-1);
+        });
+        const fresh=movies().find(x=>x.id===epMovieId);
+        if(fresh){
+          fresh.currentEpisode=fresh.seasons.reduce((a,x)=>a+x.watched,0);
+          if(fresh.currentEpisode>=fresh.seasons.reduce((a,x)=>a+x.episodes,0)) fresh.status='completed';
+          saveState();
+        }
+        renderEpisodesBody(); updateCounts();
+      }
+      return;
+    }
+    mutate(()=>{ m.activeSeason=num; });
+    renderEpisodesBody();
+  }));
+  const inp=$('#epBody [data-season-ep]');
+  if(inp) inp.addEventListener('change',()=>{
+    const num=parseInt(inp.dataset.seasonEp,10);
+    const s=m.seasons.find(x=>x.number===num);
+    if(s){ mutate(()=>{ s.episodes=Math.max(1, parseInt(inp.value)||10); }); renderEpisodesBody(); }
+  });
+}
+
+/* ============ SERIES ============ */
+function renderSeries(){
+  const list=movies().filter(m=>m.type==='series');
+  const chip=$('#seriesChip'); if(chip) chip.textContent=fa(list.length)+' سریال';
+  const grid=$('#seriesGrid');
+  if(!list.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="fas fa-tv"></i><b>سریالی نیست</b></div>';
+    return;
+  }
+  grid.innerHTML=list.map(m=>{
+    const total=m.totalEpisodes||0, cur=m.currentEpisode||0;
+    const pct=total?Math.round(cur/total*100):0;
+    return `<div class="series-card" data-id="${esc(m.id)}">
+      <img src="${esc(m.poster||placeholder(m.title))}" alt="" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+      <div class="card-info">
+        <h4>${esc(m.title)}</h4>
+        <p>${esc(m.year||'—')} · ${esc(STATUS_L[m.status])}</p>
+        <div class="progress"><span style="width:${pct}%"></span></div>
+        <div class="season-label">${fa(cur)} از ${fa(total)}</div>
+        <div class="small-actions">
+          <button data-series-act="episodes" data-id="${esc(m.id)}">قسمت‌ها</button>
+          <button data-series-act="complete-ep" data-id="${esc(m.id)}">+۱</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  $$('#seriesGrid [data-series-act="episodes"]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openEpisodesModal(b.dataset.id); }));
+  $$('#seriesGrid [data-series-act="complete-ep"]').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    const m=movies().find(x=>x.id===b.dataset.id);
+    if(m && (m.currentEpisode||0)<(m.totalEpisodes||0)){
+      mutate(()=>{ m.currentEpisode=(m.currentEpisode||0)+1; });
+      renderSeries();
+    }
+  }));
+}
+
+/* ============ COLLECTIONS ============ */
+function renderCollections(){
+  const cols=profile().collections||[];
+  const grid=$('#collectionsGrid');
+  if(!cols.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="fas fa-layer-group"></i><b>کالکشنی نیست</b>روی «کالکشن جدید» بزنید</div>';
+  } else {
+    grid.innerHTML=cols.map(c=>{
+      const count=movies().filter(m=>(m.franchise||'').toLowerCase()===c.name.toLowerCase()).length;
+      return `<div class="series-card" data-coll="${esc(c.id)}">
+        <div style="width:70px;height:100px;border-radius:8px;background:linear-gradient(145deg,var(--gold),var(--gold2));display:grid;place-items:center;color:var(--bg);font-size:24px;flex:0 0 70px"><i class="fas fa-layer-group"></i></div>
+        <div class="card-info">
+          <h4>${esc(c.name)}</h4>
+          <p>${esc(c.description||'—')}</p>
+          <div class="season-label">${fa(count)} فیلم</div>
+        </div>
+      </div>`;
+    }).join('');
+    $$('#collectionsGrid [data-coll]').forEach(el=>el.addEventListener('click',()=>openCollection(el.dataset.coll)));
+  }
+  $('#newCollectionBtn').onclick=()=>{
+    const name=prompt('نام کالکشن:'); if(!name) return;
+    mutate(()=>{ profile().collections.push({id:uid('c'), name:name.trim(), description:'', createdAt:Date.now()}); });
+    renderCollections(); updateCounts();
+  };
+}
+function openCollection(id){
+  const c=(profile().collections||[]).find(x=>x.id===id);
+  if(!c) return;
+  $('#collectionTitle').textContent=c.name;
+  const items=movies().filter(m=>(m.franchise||'').toLowerCase()===c.name.toLowerCase());
+  $('#collectionBody').innerHTML=`
+    <div class="fr"><label>نام</label><input class="inp" id="colName" value="${esc(c.name)}"></div>
+    <div class="fr"><label>توضیحات</label><textarea class="ta" id="colDesc">${esc(c.description||'')}</textarea></div>
+    <div class="fr"><label>فیلم‌ها (${fa(items.length)})</label>
+      <div style="max-height:260px;overflow-y:auto">
+        ${items.length?items.map(m=>`
+          <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)">
+            <img src="${esc(m.poster||placeholder(m.title))}" style="width:30px;height:42px;object-fit:cover;border-radius:5px">
+            <span style="flex:1;font-size:11px">${esc(m.title)}</span>
+            <button class="btn btn-sm btn-glass" data-rm-col="${esc(m.id)}"><i class="fas fa-times"></i></button>
+          </div>`).join(''):'<div class="empty">خالی</div>'}
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:9px">
+      <button class="btn btn-gold" id="colSave" style="flex:1;justify-content:center">ذخیره</button>
+      <button class="btn btn-danger" id="colDel">حذف</button>
+    </div>`;
+  $('#collectionModal').classList.add('show');
+  $('#colSave').addEventListener('click',()=>{
+    mutate(()=>{ c.name=$('#colName').value.trim()||c.name; c.description=$('#colDesc').value.trim(); });
+    toast('ذخیره شد'); closeModal('collectionModal'); renderCollections();
+  });
+  $('#colDel').addEventListener('click',()=>{
+    if(!confirm('حذف شود؟')) return;
+    mutate(()=>{ profile().collections=profile().collections.filter(x=>x.id!==id); });
+    closeModal('collectionModal'); renderCollections(); updateCounts();
+  });
+  $$('#collectionBody [data-rm-col]').forEach(b=>b.addEventListener('click',()=>{
+    const m=movies().find(x=>x.id===b.dataset.rmCol);
+    if(m){ mutate(()=>{ m.franchise=''; }); openCollection(id); }
+  }));
+}
+
+/* ============ LISTS ============ */
+function renderLists(){
+  const lists=profile().lists||[];
+  const grid=$('#listsGrid');
+  if(!lists.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="fas fa-list"></i><b>لیستی نیست</b>روی «لیست جدید» بزنید</div>';
+  } else {
+    grid.innerHTML=lists.map(l=>`
+      <div class="series-card" data-list="${esc(l.id)}">
+        <div style="width:70px;height:100px;border-radius:8px;background:linear-gradient(145deg,var(--gold),var(--gold2));display:grid;place-items:center;color:var(--bg);font-size:24px;flex:0 0 70px"><i class="fas fa-list"></i></div>
+        <div class="card-info">
+          <h4>${esc(l.name)}</h4>
+          <p>${esc(l.description||'—')}</p>
+          <div class="season-label">${fa((l.movieIds||[]).length)} فیلم</div>
+        </div>
+      </div>`).join('');
+    $$('#listsGrid [data-list]').forEach(el=>el.addEventListener('click',()=>openList(el.dataset.list)));
+  }
+  $('#newListBtn').onclick=()=>{
+    const name=prompt('نام لیست:'); if(!name) return;
+    mutate(()=>{ profile().lists.push({id:uid('l'), name:name.trim(), description:'', movieIds:[], createdAt:Date.now()}); });
+    renderLists(); updateCounts();
+  };
+}
+function openList(id){
+  const l=(profile().lists||[]).find(x=>x.id===id);
+  if(!l) return;
+  $('#listTitle').textContent=l.name;
+  const items=movies().filter(m=>(l.movieIds||[]).indexOf(m.id)>=0);
+  const available=movies().filter(m=>(l.movieIds||[]).indexOf(m.id)<0);
+  $('#listBody').innerHTML=`
+    <div class="fr"><label>نام</label><input class="inp" id="listName" value="${esc(l.name)}"></div>
+    <div class="fr"><label>توضیحات</label><textarea class="ta" id="listDesc">${esc(l.description||'')}</textarea></div>
+    <div class="fr"><label>افزودن فیلم</label>
+      <select class="sel" id="listAddSel">
+        <option value="">— انتخاب —</option>
+        ${available.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="fr"><label>فیلم‌ها (${fa(items.length)})</label>
+      <div style="max-height:220px;overflow-y:auto">
+        ${items.length?items.map(m=>`
+          <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)">
+            <img src="${esc(m.poster||placeholder(m.title))}" style="width:30px;height:42px;object-fit:cover;border-radius:5px">
+            <span style="flex:1;font-size:11px">${esc(m.title)}</span>
+            <button class="btn btn-sm btn-glass" data-rm-list="${esc(m.id)}"><i class="fas fa-times"></i></button>
+          </div>`).join(''):'<div class="empty">خالی</div>'}
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:9px">
+      <button class="btn btn-gold" id="listSave" style="flex:1;justify-content:center">ذخیره</button>
+      <button class="btn btn-danger" id="listDel">حذف</button>
+    </div>`;
+  $('#listModal').classList.add('show');
+  $('#listSave').onclick=()=>{
+    mutate(()=>{ l.name=$('#listName').value.trim()||l.name; l.description=$('#listDesc').value.trim(); });
+    toast('ذخیره شد'); closeModal('listModal'); renderLists();
+  };
+  $('#listDel').onclick=()=>{
+    if(!confirm('حذف شود؟')) return;
+    mutate(()=>{ profile().lists=profile().lists.filter(x=>x.id!==id); });
+    closeModal('listModal'); renderLists(); updateCounts();
+  };
+  $('#listAddSel').onchange=(e)=>{
+    const mId=e.target.value;
+    if(!mId) return;
+    mutate(()=>{
+      l.movieIds=l.movieIds||[];
+      if(l.movieIds.indexOf(mId)<0) l.movieIds.push(mId);
+    });
+    openList(id);
+  };
+  $$('#listBody [data-rm-list]').forEach(b=>b.onclick=()=>{
+    mutate(()=>{ l.movieIds=(l.movieIds||[]).filter(x=>x!==b.dataset.rmList); });
+    openList(id);
+  });
+}
+
+/* ============ DISCOVERY ============ */
+function renderDiscovery(){
+  const f=state.discovery;
+  const m=movies();
+  const years=[...new Set(m.map(x=>x.year).filter(Boolean))].sort().reverse();
+  const genres=[...new Set(m.flatMap(x=>x.genres||[]))].sort();
+  const ySel=$('#dYear');
+  if(ySel) ySel.innerHTML='<option value="any">همه سال‌ها</option>'+years.map(y=>`<option value="${esc(y)}" ${f.year===y?'selected':''}>${esc(y)}</option>`).join('');
+  const gSel=$('#dGenre');
+  if(gSel) gSel.innerHTML='<option value="any">همه ژانرها</option>'+genres.map(g=>`<option value="${esc(g)}" ${f.genre===g?'selected':''}>${esc(g)}</option>`).join('');
+  const sSel=$('#dStatus'); if(sSel) sSel.value=f.status;
+  const tSel=$('#dType'); if(tSel) tSel.value=f.type;
+
+  let list=m.slice();
+  if(f.status!=='any') list=list.filter(x=>x.status===f.status);
+  if(f.type!=='any') list=list.filter(x=>x.type===f.type);
+  if(f.year!=='any') list=list.filter(x=>x.year===f.year);
+  if(f.genre!=='any') list=list.filter(x=>(x.genres||[]).includes(f.genre));
+
+  const summary=$('#discSummary'); if(summary) summary.textContent=fa(list.length)+' نتیجه';
+  const grid=$('#discoveryGrid');
+  if(!list.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="fas fa-compass"></i><b>نتیجه‌ای نیست</b>فیلترها را تغییر دهید</div>';
+    return;
+  }
+  grid.innerHTML=list.slice(0,60).map(x=>{
+    return `<div class="series-card" data-open="${esc(x.id)}">
+      <img src="${esc(x.poster||placeholder(x.title))}" alt="" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+      <div class="card-info">
+        <h4>${esc(x.title)}</h4>
+        <p>${esc(x.year||'—')} · ${esc(TYPE_L[x.type])}</p>
+        ${x.rating?`<div class="season-label">★ ${x.rating}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  $$('#discoveryGrid [data-open]').forEach(el=>el.onclick=()=>openEditor(el.dataset.open));
+
+  [['dStatus','status'],['dType','type'],['dYear','year'],['dGenre','genre']].forEach(([id,key])=>{
+    const el=$('#'+id); if(!el) return;
+    el.onchange=()=>{
+      mutate(()=>{ state.discovery[key]=el.value; });
+      renderDiscovery();
+    };
+  });
+  const rnd=$('#randomPickBtn');
+  if(rnd) rnd.onclick=()=>{
+    if(!list.length){ toast('موردی نیست','warn'); return; }
+    const pick=list[Math.floor(Math.random()*list.length)];
+    openEditor(pick.id);
+  };
+}
+
+/* ============ ACHIEVEMENTS ============ */
+function getAchievements(){
+  const s=computeStats();
+  const m=movies();
+  const rated=m.filter(x=>(x.rating||0)>0).length;
+  const withPoster=m.filter(x=>x.poster).length;
+  const genres=new Set();
+  m.forEach(x=>(x.genres||[]).forEach(g=>genres.add(g)));
+  const directors=new Set(m.map(x=>x.director).filter(Boolean));
+  const rewatched=m.filter(x=>(x.rewatchCount||0)>0).length;
+  const seriesCompleted=m.filter(x=>x.type==='series'&&x.status==='completed').length;
+  return [
+    {id:'first', icon:'fa-seedling', title:'شروع', desc:'اولین فیلم را اضافه کنید', unlocked:m.length>=1, progress:m.length, target:1},
+    {id:'ten', icon:'fa-fire', title:'ده‌گانه', desc:'۱۰ فیلم اضافه کنید', unlocked:m.length>=10, progress:m.length, target:10},
+    {id:'fifty', icon:'fa-crown', title:'پنجاه‌گانه', desc:'۵۰ فیلم اضافه کنید', unlocked:m.length>=50, progress:m.length, target:50},
+    {id:'hundred', icon:'fa-gem', title:'صدگانه', desc:'۱۰۰ فیلم اضافه کنید', unlocked:m.length>=100, progress:m.length, target:100},
+    {id:'first-watch', icon:'fa-check', title:'اولین تماشا', desc:'اولین فیلم را تمام کنید', unlocked:s.completed>=1, progress:s.completed, target:1},
+    {id:'ten-watch', icon:'fa-medal', title:'ده تماشا', desc:'۱۰ فیلم تمام کنید', unlocked:s.completed>=10, progress:s.completed, target:10},
+    {id:'fifty-watch', icon:'fa-trophy', title:'پنجاه تماشا', desc:'۵۰ فیلم تمام کنید', unlocked:s.completed>=50, progress:s.completed, target:50},
+    {id:'first-rate', icon:'fa-star', title:'اولین امتیاز', desc:'اولین فیلم را امتیاز دهید', unlocked:rated>=1, progress:rated, target:1},
+    {id:'rater', icon:'fa-star-half-stroke', title:'امتیازده', desc:'۱۰ فیلم را امتیاز دهید', unlocked:rated>=10, progress:rated, target:10},
+    {id:'poster', icon:'fa-image', title:'پوسترینه', desc:'برای ۵ فیلم پوستر بگذارید', unlocked:withPoster>=5, progress:withPoster, target:5},
+    {id:'genre5', icon:'fa-masks-theater', title:'ژانرگرد', desc:'۵ ژانر مختلف', unlocked:genres.size>=5, progress:genres.size, target:5},
+    {id:'director', icon:'fa-video', title:'کارگردان‌شناس', desc:'۱۰ کارگردان مختلف', unlocked:directors.size>=10, progress:directors.size, target:10},
+    {id:'series', icon:'fa-tv', title:'سریال‌بین', desc:'اولین سریال را تمام کنید', unlocked:seriesCompleted>=1, progress:seriesCompleted, target:1},
+    {id:'rewatch', icon:'fa-rotate', title:'بازبین', desc:'اولین تماشای مجدد', unlocked:rewatched>=1, progress:rewatched, target:1},
+  ];
+}
+function renderAchievements(){
+  const list=getAchievements();
+  const unlocked=list.filter(a=>a.unlocked).length;
+  const level=Math.floor(unlocked/3)+1;
+  $('#achHero').innerHTML=`
+    <div class="ach-hero">
+      <div class="ach-big"><i class="fas fa-trophy"></i></div>
+      <div>
+        <h3>سطح ${fa(level)} · ${fa(unlocked)} از ${fa(list.length)}</h3>
+        <p>با تماشای فیلم‌های بیشتر، دستاوردهای جدید باز کنید</p>
+      </div>
+      <div class="ach-level">${fa(Math.round(unlocked/list.length*100))}٪</div>
+    </div>`;
+  const filter=state.achFilter||'all';
+  $$('#achFilters button').forEach(b=>b.classList.toggle('active', b.dataset.filter===filter));
+  let filtered=list;
+  if(filter==='unlocked') filtered=list.filter(a=>a.unlocked);
+  else if(filter==='locked') filtered=list.filter(a=>!a.unlocked);
+  $('#achGrid').innerHTML=filtered.map(a=>{
+    const pct=Math.min(100, Math.round(a.progress/a.target*100));
+    return `<div class="ach-card ${a.unlocked?'unlocked':'locked'}">
+      <div class="ach-medal"><i class="fas ${a.icon}"></i></div>
+      <h4>${esc(a.title)}</h4>
+      <p>${esc(a.desc)}</p>
+      <div class="progress"><span style="width:${pct}%"></span></div>
+      <small>${fa(a.progress)} / ${fa(a.target)}</small>
+    </div>`;
+  }).join('') || '<div class="empty">موردی نیست</div>';
+  $$('#achFilters button').forEach(b=>b.onclick=()=>{
+    state.achFilter=b.dataset.filter;
+    renderAchievements();
+  });
+}
+
+/* ============ STATS RENDER ============ */
+function renderStats(){
+  const s=computeStats();
+  let html=`<div class="metrics">
+    <div class="metric"><small>کل آرشیو</small><strong>${fa(s.total)}</strong><em>${fa(s.moviesN)} فیلم · ${fa(s.seriesN)} سریال</em></div>
+    <div class="metric"><small>تماشا شده</small><strong>${fa(s.completed)}</strong><em>${s.total?fa(Math.round(s.completed/s.total*100))+'٪':''}</em></div>
+    <div class="metric"><small>میانگین امتیاز</small><strong>${s.avgRating}</strong><em>${fa(s.ratedCount)} امتیاز</em></div>
+    <div class="metric"><small>قسمت‌ها</small><strong>${fa(s.watchedEp)}/${fa(s.totalEp)}</strong><em>${s.totalEp?fa(Math.round(s.watchedEp/s.totalEp*100))+'٪':''}</em></div>
+  </div>`;
+  const topGenres=Object.entries(s.genres).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxG=topGenres[0]?.[1]||1;
+  html+=`<div class="report-grid">
+    <div class="report-panel">
+      <h3><i class="fas fa-masks-theater" style="color:var(--gold)"></i> ژانرهای برتر</h3>
+      ${topGenres.length?topGenres.map(([g,c])=>`
+        <div class="bar-row"><span>${esc(g)}</span><div class="bar"><span style="width:${Math.round(c/maxG*100)}%"></span></div><span>${fa(c)}</span></div>
+      `).join(''):'<div class="empty">داده‌ای نیست</div>'}
+    </div>
+    <div class="report-panel">
+      <h3><i class="fas fa-calendar" style="color:var(--gold)"></i> پراکندگی سال‌ها</h3>
+      ${renderYearBars(s.years)}
+    </div>
+  </div>`;
+  html+=`<div class="report-grid">
+    <div class="report-panel">
+      <h3><i class="fas fa-chart-pie" style="color:var(--gold)"></i> وضعیت‌ها</h3>
+      <div class="bar-row"><span>در برنامه</span><div class="bar"><span style="width:${s.total?s.plan/s.total*100:0}%"></span></div><span>${fa(s.plan)}</span></div>
+      <div class="bar-row"><span>دانلود</span><div class="bar"><span style="width:${s.total?s.downloaded/s.total*100:0}%"></span></div><span>${fa(s.downloaded)}</span></div>
+      <div class="bar-row"><span>در حال تماشا</span><div class="bar"><span style="width:${s.total?s.watching/s.total*100:0}%"></span></div><span>${fa(s.watching)}</span></div>
+      <div class="bar-row"><span>تماشا شده</span><div class="bar"><span style="width:${s.total?s.completed/s.total*100:0}%"></span></div><span>${fa(s.completed)}</span></div>
+    </div>
+    <div class="report-panel">
+      <h3><i class="fas fa-fire" style="color:var(--gold)"></i> نقشه فعالیت</h3>
+      <div class="heatmap-wrap">${renderHeatmap()}</div>
+      <div class="heatmap-legend">
+        <span>کم</span>
+        <span class="heat-day" data-level="0"></span>
+        <span class="heat-day" data-level="1"></span>
+        <span class="heat-day" data-level="2"></span>
+        <span class="heat-day" data-level="3"></span>
+        <span class="heat-day" data-level="4"></span>
+        <span>زیاد</span>
+      </div>
+    </div>
+  </div>`;
+  $('#statsContent').innerHTML=html;
+}
+function renderFriends(){
+  const content=$('#friendsContent');
+  if(!content) return;
+  const profiles=Object.entries(state.profiles||{});
+  const ordered=profiles.sort(([a],[b])=>a===state.currentProfile?-1:b===state.currentProfile?1:0);
+  const rows=ordered.map(([id,p])=>{
+    const stats=computeStats(p.movies||[]);
+    const completion=stats.total?Math.round(stats.completed/stats.total*100):0;
+    return `<tr class="${id===state.currentProfile?'current-profile':''}">
+      <td><div class="friend-name"><div class="profile-avatar">${profileAvatarMarkup(p)}</div><span>${esc(p.name||'بدون نام')}${id===state.currentProfile?' · شما':''}</span></div></td>
+      <td>${fa(stats.total)}</td>
+      <td>${fa(stats.completed)} <small style="color:var(--muted)">(${fa(completion)}٪)</small></td>
+      <td>${stats.ratedCount?stats.avgRating:'—'}</td>
+      <td>${fa(stats.watchedEp)} / ${fa(stats.totalEp)}</td>
+      <td>${fa(stats.ratedCount)}</td>
+    </tr>`;
+  }).join('');
+  const hasFriends=profiles.length>1;
+  content.innerHTML=`
+    <div class="panel" style="margin-bottom:12px">
+      <div class="panel-head"><h3><i class="fas fa-user-group" style="color:var(--gold)"></i> مقایسه‌ی پروفایل‌ها</h3><span class="chip">${fa(profiles.length)} پروفایل</span></div>
+      <p style="font-size:10px;color:var(--muted);margin:0">اطلاعات آرشیو فقط از پروفایل‌های ذخیره‌شده در همین مرورگر خوانده می‌شود؛ پروفایل‌ها با هم ادغام نمی‌شوند.</p>
+    </div>
+    ${hasFriends?'':`<div class="empty" style="margin-bottom:12px"><i class="fas fa-user-plus"></i><b>هنوز پروفایل دیگری ندارید</b>برای مقایسه، از مدیریت پروفایل‌ها یک پروفایل دیگر بسازید.</div>`}
+    <div class="friend-table-wrap">
+      <table class="friend-table">
+        <thead><tr><th>پروفایل</th><th>کل آرشیو</th><th>تماشا شده</th><th>میانگین امتیاز</th><th>قسمت‌های دیده‌شده</th><th>تعداد امتیازها</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  const manage=$('#friendsManageProfiles');
+  if(manage) manage.onclick=openProfileModal;
+}
+function renderYearBars(years){
+  const entries=Object.entries(years).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,8);
+  if(!entries.length) return '<div class="empty">داده‌ای نیست</div>';
+  const max=Math.max(...entries.map(e=>e[1]));
+  return entries.map(([y,c])=>`<div class="bar-row"><span>${esc(y)}</span><div class="bar"><span style="width:${Math.round(c/max*100)}%"></span></div><span>${fa(c)}</span></div>`).join('');
+}
+function renderHeatmap(){
+  const weeks=12;
+  const now=new Date();
+  const start=new Date(now.getTime() - (weeks*7-1)*24*60*60*1000);
+  const counts={};
+  movies().forEach(m=>{
+    if(!m.addedAt) return;
+    const d=new Date(m.addedAt);
+    const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    counts[key]=(counts[key]||0)+1;
+  });
+  let html='<div class="heatmap">';
+  for(let d=0;d<weeks*7;d++){
+    const date=new Date(start.getTime()+d*24*60*60*1000);
+    const key=date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate();
+    const c=counts[key]||0;
+    const level=c===0?0:c<2?1:c<4?2:c<7?3:4;
+    html+=`<div class="heat-day" data-level="${level}" title="${key}: ${c}"></div>`;
+  }
+  html+='</div>';
+  return html;
+}
+
+/* ============ JOURNAL ============ */
+function renderJournal(){
+  const journal=[];
+  movies().forEach(m=>{
+    if(m.completedAt) journal.push({date:m.completedAt, title:m.title, action:'تماشا شد'});
+    if(m.addedAt) journal.push({date:m.addedAt, title:m.title, action:'اضافه شد'});
+  });
+  journal.sort((a,b)=>b.date-a.date);
+  if(!journal.length){
+    $('#journalList').innerHTML='<div class="empty"><i class="fas fa-book"></i><b>ژورنال خالی</b>فعالیت‌های شما اینجا ثبت می‌شود</div>';
+    return;
+  }
+  $('#journalList').innerHTML=journal.slice(0,100).map(j=>{
+    const d=new Date(j.date);
+    const dateStr=d.toLocaleDateString('fa-IR', {month:'short', day:'numeric'});
+    return `<div class="journal-row">
+      <div class="journal-date">${esc(dateStr)}</div>
+      <div style="flex:1">
+        <b>${esc(j.title)}</b>
+        <p>${esc(j.action)}</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ============ TOOLS ============ */
+function renderTools(){
+  $('#toolsGrid').innerHTML=`
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-file-export"></i></div>
+      <h3>خروجی JSON</h3>
+      <p>کل آرشیو را به صورت فایل JSON دانلود کنید.</p>
+      <button class="btn btn-gold" id="exportJson"><i class="fas fa-download"></i> دانلود</button>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-file-import"></i></div>
+      <h3>ورودی JSON</h3>
+      <p>فایل JSON را بارگذاری کنید.</p>
+      <input type="file" class="file-input" id="importJson" accept=".json,application/json">
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-file-csv"></i></div>
+      <h3>خروجی CSV</h3>
+      <p>لیست فیلم‌ها را به CSV تبدیل کنید.</p>
+      <button class="btn btn-gold" id="exportCsv"><i class="fas fa-download"></i> دانلود</button>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-trash-can"></i></div>
+      <h3>پاک‌سازی</h3>
+      <p>همه‌ی داده‌ها را پاک کنید (غیرقابل بازگشت).</p>
+      <button class="btn btn-danger" id="clearAll"><i class="fas fa-bomb"></i> پاک کردن همه</button>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-chart-line"></i></div>
+      <h3>گزارش کامل</h3>
+      <p>خلاصه‌ای از آرشیو در قالب متن.</p>
+      <button class="btn btn-gold" id="reportBtn"><i class="fas fa-file-lines"></i> ساخت گزارش</button>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-lightbulb"></i></div>
+      <h3>راهنما</h3>
+      <p>کلیدهای میان‌بر</p>
+      <button class="btn btn-glass" id="helpBtn"><i class="fas fa-question"></i> نمایش</button>
+    </div>`;
+  $('#exportJson').onclick=()=>{
+    const data=JSON.stringify(state,null,2);
+    downloadFile('cinema-os-backup-'+todayStr()+'.json',data,'application/json');
+    toast('دانلود شد');
+  };
+  $('#importJson').onchange=async (e)=>{
+    const file=e.target.files[0]; if(!file) return;
+    try{
+      const text=await file.text();
+      const data=JSON.parse(text);
+      if(!confirm('داده‌های فعلی جایگزین می‌شوند. ادامه؟')) return;
+      mutate(()=>{ Object.assign(state, normalizeState(data)); });
+      renderCurrentPage(); updateCounts();
+      toast('بارگذاری شد');
+    }catch(err){ toast('فایل نامعتبر','error'); }
+  };
+  $('#exportCsv').onclick=()=>{
+    const rows=[['عنوان','سال','نوع','وضعیت','امتیاز','ژانرها','کارگردان']];
+    movies().forEach(m=>rows.push([m.title,m.year,TYPE_L[m.type],STATUS_L[m.status],m.rating,(m.genres||[]).join('|'),m.director||'']));
+    const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+    downloadFile('cinema-os-'+todayStr()+'.csv',csv,'text/csv;charset=utf-8');
+    toast('دانلود شد');
+  };
+  $('#clearAll').onclick=()=>{
+    if(!confirm('همه‌ی داده‌ها پاک شود؟')) return;
+    if(!confirm('مطمئنید؟ غیرقابل بازگشت است.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state=defaultState();
+    saveState(); renderCurrentPage(); updateCounts();
+    toast('پاک شد');
+  };
+  $('#reportBtn').onclick=()=>{
+    const s=computeStats();
+    const report=`CINEMA OS REPORT\n\nتاریخ: ${todayStr()}\nآرشیو: ${fa(s.total)}\nفیلم: ${fa(s.moviesN)}\nسریال: ${fa(s.seriesN)}\nتماشا شده: ${fa(s.completed)}\nمیانگین امتیاز: ${s.avgRating}\nقسمت‌ها: ${fa(s.watchedEp)}/${fa(s.totalEp)}`;
+    alert(report);
+  };
+  $('#helpBtn').onclick=()=>{
+    alert('کلیدهای میان‌بر:\n\n⌘K / Ctrl+K — Command Palette\nCtrl+Z — واگرد\nCtrl+Y / Ctrl+Shift+Z — ازنو\nEsc — بستن مودال‌ها\n\nدر Command Palette می‌توانید سریع صفحات و فیلم‌ها را باز کنید.');
+  };
+}
+function downloadFile(filename,content,mime){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); },100);
+}
+
+/* ============ SETTINGS ============ */
+function renderSettings(){
+  const ct=state.settings.customTheme||{};
+  $('#settingsGrid').innerHTML=`
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-key"></i></div>
+      <h3>کلید TMDB API</h3>
+      <p>برای جستجوی فیلم‌ها. رایگان از themoviedb.org — ثبت‌نام کنید و API Key (v3 auth) بگیرید.</p>
+      <input class="inp" id="setTmdbKey" dir="ltr" placeholder="API key..." value="${esc(state.settings.tmdbKey||'')}">
+      <button class="btn btn-gold" id="saveTmdbKey"><i class="fas fa-check"></i> ذخیره</button>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-volume-high"></i></div>
+      <h3>صدا</h3>
+      <p>افکت‌های صوتی</p>
+      <label style="display:flex;gap:8px;align-items:center;font-size:11px">
+        <input type="checkbox" id="setSound" ${state.settings.sound?'checked':''}> فعال
+      </label>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-palette"></i></div>
+      <h3>تم سفارشی</h3>
+      <p>رنگ‌های خود را انتخاب کنید</p>
+      <div style="display:grid;gap:6px">
+        <label style="font-size:10px;color:var(--muted)">پس‌زمینه</label>
+        <input type="color" class="inp" id="ctBg" style="height:36px" value="${ct.bg||'#080d18'}">
+        <label style="font-size:10px;color:var(--muted)">پنل</label>
+        <input type="color" class="inp" id="ctPanel" style="height:36px" value="${ct.panel||'#111b2b'}">
+        <label style="font-size:10px;color:var(--muted)">پنل ثانویه</label>
+        <input type="color" class="inp" id="ctPanel2" style="height:36px" value="${ct.panel2||'#1a2940'}">
+        <label style="font-size:10px;color:var(--muted)">رنگ اصلی</label>
+        <input type="color" class="inp" id="ctAccent" style="height:36px" value="${ct.accent||'#d9b873'}">
+        <label style="font-size:10px;color:var(--muted)">متن</label>
+        <input type="color" class="inp" id="ctText" style="height:36px" value="${ct.text||'#f6f3ec'}">
+      </div>
+      <button class="btn btn-gold" id="applyCt"><i class="fas fa-check"></i> اعمال</button>
+      <button class="btn btn-glass" id="resetCt">بازنشانی</button>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-user"></i></div>
+      <h3>پروفایل</h3>
+      <p>مدیریت پروفایل‌ها</p>
+      <button class="btn btn-gold" id="manageProfiles"><i class="fas fa-users"></i> مدیریت</button>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon"><i class="fas fa-circle-info"></i></div>
+      <h3>درباره</h3>
+      <p>CINEMA OS v3.2 — آرشیو شخصی فیلم و سریال. داده‌ها در مرورگر شما ذخیره می‌شود.</p>
+    </div>`;
+  $('#saveTmdbKey').onclick=()=>{
+    mutate(()=>{ state.settings.tmdbKey=$('#setTmdbKey').value.trim(); });
+    toast('ذخیره شد');
+  };
+  $('#setSound').onchange=(e)=>{ mutate(()=>{ state.settings.sound=e.target.checked; }); };
+  $('#applyCt').onclick=()=>{
+    mutate(()=>{
+      state.settings.customTheme={
+        enabled:true,
+        bg:$('#ctBg').value, panel:$('#ctPanel').value, panel2:$('#ctPanel2').value,
+        accent:$('#ctAccent').value, text:$('#ctText').value
+      };
+    });
+    applyCustomTheme();
+    toast('تم اعمال شد');
+  };
+  $('#resetCt').onclick=()=>{
+    mutate(()=>{ state.settings.customTheme=null; });
+    applyCustomTheme();
+    toast('بازنشانی شد');
+  };
+  $('#manageProfiles').onclick=()=>openProfileModal();
+}
+
+/* ============ PROFILE MODAL (HARDENED) ============ */
+function openProfileModal(editProfileId){
+  if(!state.profiles || typeof state.profiles!=='object' || !Object.keys(state.profiles).length){
+    state.profiles={default:defaultProfile('پروفایل اصلی')};
+    state.currentProfile='default';
+    saveState();
+  }
+  const profiles=state.profiles;
+  const body=$('#profileBody');
+  const modal=$('#profileModal');
+  if(!body || !modal){
+    console.error('profileModal DOM missing');
+    toast('خطا: مودال پروفایل یافت نشد','error');
+    return;
+  }
+  body.innerHTML=`
+    <div class="profile-list">
+      ${Object.keys(profiles).map(id=>`
+        <div class="profile-item ${id===state.currentProfile?'active':''}" data-pid="${esc(id)}" role="group">
+          <div class="profile-avatar">${profileAvatarMarkup(profiles[id])}</div>
+          <b class="profile-item-name">${esc(profiles[id].name||'بدون نام')}</b>
+          <small style="color:var(--muted)">${fa((profiles[id].movies||[]).length)} فیلم</small>
+          <div class="profile-item-actions">
+            <button class="btn btn-sm btn-glass" data-profile-edit="${esc(id)}" aria-label="ویرایش ${esc(profiles[id].name||'پروفایل')}" title="ویرایش"><i class="fas fa-pen"></i></button>
+            ${id===state.currentProfile?'<span class="chip">فعال</span>':''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <input class="inp" id="newProfileName" maxlength="60" placeholder="نام پروفایل جدید">
+      <button class="btn btn-gold" id="addProfile" aria-label="افزودن پروفایل"><i class="fas fa-plus"></i></button>
+    </div>
+    <div class="profile-editor" id="profileEditor" hidden></div>`;
+  modal.classList.add('show');
+
+  body.onclick=(e)=>{
+    const edit=e.target.closest('[data-profile-edit]');
+    if(edit){
+      e.preventDefault();
+      e.stopPropagation();
+      renderProfileEditor(edit.dataset.profileEdit);
+      return;
+    }
+    const item=e.target.closest('.profile-item');
+    if(!item) return;
+    const id=item.dataset.pid;
+    if(!state.profiles[id]) return;
+    state.currentProfile=id;
+    state.filters.search='';
+    state.page=1;
+    saveState();
+    closeModal('profileModal');
+    renderCurrentPage(); updateCounts();
+    toast('پروفایل تغییر کرد');
+  };
+
+  function renderProfileEditor(id){
+    const p=state.profiles[id];
+    const editor=$('#profileEditor');
+    if(!p||!editor) return;
+    let avatarDraft=p.avatar||'';
+    editor.hidden=false;
+    editor.innerHTML=`
+      <div class="profile-editor-row">
+        <div class="profile-avatar" id="profileEditPreview">${profileAvatarMarkup({...p,avatar:avatarDraft})}</div>
+        <div style="flex:1">
+          <label class="fr"><span style="display:block;font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px">نام پروفایل</span>
+            <input class="inp" id="editProfileName" maxlength="60" value="${esc(p.name||'')}" autocomplete="off">
+          </label>
+          <label class="btn btn-glass btn-sm" for="profileAvatarFile"><i class="fas fa-image"></i> انتخاب عکس</label>
+          <input type="file" id="profileAvatarFile" accept="image/*" hidden>
+          <button class="btn btn-glass btn-sm" id="removeProfileAvatar" type="button"><i class="fas fa-times"></i> حذف عکس</button>
+        </div>
+      </div>
+      <div class="profile-editor-actions">
+        <button class="btn btn-gold" id="saveProfileEdit" style="flex:1;justify-content:center"><i class="fas fa-check"></i> ذخیره</button>
+        <button class="btn btn-glass" id="cancelProfileEdit" type="button">انصراف</button>
+      </div>`;
+    const file=$('#profileAvatarFile',editor);
+    file.onchange=async()=>{
+      const image=file.files&&file.files[0];
+      if(!image) return;
+      if(!image.type.startsWith('image/')){ toast('فایل باید تصویر باشد','warn'); file.value=''; return; }
+      if(image.size>8*1024*1024){ toast('حجم عکس باید کمتر از ۸ مگابایت باشد','warn'); file.value=''; return; }
+      try{
+        avatarDraft=await resizeImage(image,256,256);
+        $('#profileEditPreview',editor).innerHTML=profileAvatarMarkup({...p,avatar:avatarDraft});
+      }catch(error){
+        console.error('Profile image processing failed:',error);
+        toast('پردازش عکس انجام نشد','error');
+      }
+    };
+    $('#removeProfileAvatar',editor).onclick=()=>{
+      avatarDraft='';
+      $('#profileEditPreview',editor).innerHTML=profileAvatarMarkup({...p,avatar:avatarDraft});
+      file.value='';
+    };
+    $('#saveProfileEdit',editor).onclick=()=>{
+      const name=$('#editProfileName',editor).value.trim();
+      if(!name){ toast('نام پروفایل لازم است','warn'); return; }
+      mutate(()=>{
+        const current=state.profiles[id];
+        if(!current) throw new Error('Profile no longer exists');
+        current.name=name;
+        current.avatar=avatarDraft;
+      });
+      toast('پروفایل ذخیره شد');
+      openProfileModal();
+    };
+    $('#cancelProfileEdit',editor).onclick=()=>{ editor.hidden=true; editor.innerHTML=''; };
+  }
+
+  const addBtn=$('#addProfile');
+  if(addBtn){
+    addBtn.onclick=()=>{
+      const inp=$('#newProfileName');
+      const name=inp?inp.value.trim():'';
+      if(!name){ toast('نام لازم است','warn'); return; }
+      if(Object.keys(state.profiles).length>=MAX_PROFILES){ toast('حداکثر ۵۰ پروفایل مجاز است','warn'); return; }
+      const id=uid('p');
+      mutate(()=>{ state.profiles[id]=defaultProfile(name); });
+      openProfileModal(id);
+      toast('پروفایل ساخته شد');
+    };
+  }
+  const nameInp=$('#newProfileName');
+  if(nameInp){
+    nameInp.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter'){ e.preventDefault(); if(addBtn) addBtn.click(); }
+    });
+    setTimeout(()=>nameInp.focus(),50);
+  }
+  if(editProfileId) renderProfileEditor(editProfileId);
+}
+
+/* ============ TMDB ============ */
+let tmdbAbortController=null;
+async function tmdbSearch(query, context){
+  query=String(query||'').trim();
+  if(!query){ toast('نام فیلم را وارد کنید','warn'); return; }
+  const key=state.settings.tmdbKey;
+  const statusEl=context==='poster'?$('#pmStatus'):null;
+  if(!key){
+    if(statusEl) statusEl.textContent='کلید TMDB در تنظیمات وارد کنید';
+    toast('کلید TMDB لازم است','warn');
+    return;
+  }
+  if(statusEl) statusEl.textContent='جستجو...';
+  try{
+    if(tmdbAbortController) tmdbAbortController.abort();
+    tmdbAbortController=new AbortController();
+    const url=`https://api.themoviedb.org/3/search/multi?api_key=${encodeURIComponent(key)}&language=fa-IR&query=${encodeURIComponent(query)}&include_adult=false`;
+    const res=await fetch(url,{signal:tmdbAbortController.signal});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    const results=(data.results||[]).filter(r=>r.media_type==='movie'||r.media_type==='tv').slice(0,12);
+    if(!results.length){
+      if(statusEl) statusEl.textContent='نتیجه‌ای یافت نشد';
+      const cont=context==='poster'?$('#pmResults'):$('#tmdbResults');
+      if(cont) cont.innerHTML='<div class="empty" style="grid-column:1/-1">نتیجه‌ای نیست</div>';
+      return;
+    }
+    if(statusEl) statusEl.textContent=results.length+' نتیجه';
+    renderTmdbResults(results, context);
+  }catch(e){
+    if(e.name==='AbortError') return;
+    console.error('TMDB error:',e);
+    if(statusEl) statusEl.textContent='خطا در جستجو';
+    toast('خطا در جستجوی TMDB','error');
+  }
+}
+function renderTmdbResults(results, context){
+  const container=context==='poster'?$('#pmResults'):$('#tmdbResults');
+  if(!container) return;
+  container.innerHTML=results.map(r=>{
+    const title=r.title||r.name||'بدون عنوان';
+    const year=(r.release_date||r.first_air_date||'').slice(0,4);
+    const poster=r.poster_path?'https://image.tmdb.org/t/p/w342'+r.poster_path:placeholder(title);
+    const info=JSON.stringify({title,year,poster,id:r.id,type:r.media_type,overview:(r.overview||'').slice(0,200)}).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+    return `<div class="tmdb-result" data-tmdb="${info}">
+      <img src="${esc(poster)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+      <div class="tmdb-result-body">
+        <div class="tmdb-result-title">${esc(title)}</div>
+        <div class="tmdb-result-meta">${esc(year)} · ${r.media_type==='tv'?'سریال':'فیلم'}</div>
+        <div class="tmdb-result-btn">${context==='poster'?'انتخاب پوستر':'افزودن'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  container.querySelectorAll('.tmdb-result').forEach(el=>{
+    el.addEventListener('click',()=>{
+      try{
+        const info=JSON.parse(el.dataset.tmdb.replace(/&quot;/g,'"').replace(/&#39;/g,"'"));
+        if(context==='poster'){
+          const m=movies().find(x=>x.id===pmMovieId);
+          if(m){ mutate(()=>{ m.poster=info.poster; }); $('#pmPreview').src=info.poster; $('#pmStatus').textContent='پوستر اعمال شد'; }
+        } else {
+          addMovieFromTmdb(info);
+        }
+      }catch(e){ console.error(e); }
+    });
+  });
+}
+function addMovieFromTmdb(info){
+  const exists=movies().find(m=>m.title.toLowerCase()===info.title.toLowerCase()&&m.year===info.year);
+  if(exists){ toast('قبلاً اضافه شده','warn'); return; }
+  mutate(()=>{
+    profile().movies.push(normalizeMovie({
+      title:info.title, year:info.year,
+      type:info.type==='tv'?'series':'movie',
+      poster:info.poster, overview:info.overview,
+      status:'plan', addedAt:Date.now()
+    }, movies().length));
+  });
+  toast('اضافه شد');
+  renderCurrentPage(); updateCounts();
+}
+
+/* ============ CONFETTI ============ */
+function confettiBurst(){
+  try{
+    if(typeof confetti==='function'){
+      confetti({particleCount:80, spread:70, origin:{y:0.7}, colors:['#d9b873','#f5dfa9','#ffffff']});
+    }
+  }catch(e){}
+}
+
+/* ============ MODAL HELPERS ============ */
+function closeModal(id){
+  const m=document.getElementById(id);
+  if(m) m.classList.remove('show');
+}
+function closeAllModals(){ $$('.modal').forEach(m=>m.classList.remove('show')); }
+
+/* ============ CINEMA MODE ============ */
+function toggleCinema(){
+  const overlay=$('#cinemaOverlay');
+  if(overlay.classList.contains('active')){ overlay.classList.remove('active'); return; }
+  const m=movies().find(x=>x.status==='watching')||movies()[0];
+  if(!m){ toast('فیلمی نیست','warn'); return; }
+  $('#cinemaPoster').src=m.poster||placeholder(m.title);
+  $('#cinemaTitle').textContent=m.title;
+  $('#cinemaMeta').textContent=`${m.year||'—'} · ${TYPE_L[m.type]}${m.rating?' · ★ '+m.rating:''}`;
+  overlay.classList.add('active');
+}
+
+/* ============ COMMAND PALETTE ============ */
+let cmdItems=[]; let cmdSelected=0;
+function openCmdPalette(){
+  $('#cmdPalette').classList.add('show');
+  const inp=$('#cmdInput'); inp.value='';
+  renderCmdResults('');
+  setTimeout(()=>inp.focus(),50);
+}
+function closeCmdPalette(){ $('#cmdPalette').classList.remove('show'); }
+function renderCmdResults(query){
+  query=String(query||'').toLowerCase().trim();
+  const items=[];
+  const pages=[
+    {page:'home', icon:'fa-house', title:'داشبورد'},
+    {page:'library', icon:'fa-clapperboard', title:'آرشیو'},
+    {page:'series', icon:'fa-tv', title:'سریال‌ها'},
+    {page:'collections', icon:'fa-layer-group', title:'کالکشن‌ها'},
+    {page:'lists', icon:'fa-list', title:'لیست‌ها'},
+    {page:'discovery', icon:'fa-compass', title:'اکتشاف'},
+    {page:'achievements', icon:'fa-trophy', title:'دستاوردها'},
+    {page:'stats', icon:'fa-chart-simple', title:'آمار'},
+    {page:'friends', icon:'fa-user-group', title:'رفقا'},
+    {page:'journal', icon:'fa-book', title:'ژورنال'},
+    {page:'tools', icon:'fa-screwdriver-wrench', title:'ابزارها'},
+    {page:'settings', icon:'fa-gear', title:'تنظیمات'}
+  ];
+  pages.filter(p=>!query||p.title.toLowerCase().includes(query)).forEach(p=>{
+    items.push({icon:p.icon, title:p.title, action:()=>{ goToPage(p.page); closeCmdPalette(); }});
+  });
+  movies().filter(m=>!query||m.title.toLowerCase().includes(query)).slice(0,10).forEach(m=>{
+    items.push({icon:'fa-film', title:m.title, action:()=>{ openEditor(m.id); closeCmdPalette(); }});
+  });
+  if(!query||'افزودن add'.toLowerCase().includes(query)){
+    items.push({icon:'fa-plus', title:'افزودن فیلم جدید', action:()=>{ goToPage('library'); closeCmdPalette(); setTimeout(()=>{ const f=$('#fTitle'); if(f) f.focus(); },200); }});
+  }
+  cmdItems=items; cmdSelected=0;
+  const container=$('#cmdResults');
+  if(!items.length){ container.innerHTML='<div class="cmd-empty">چیزی پیدا نشد</div>'; return; }
+  container.innerHTML=items.map((it,i)=>`
+    <div class="cmd-item ${i===0?'sel':''}" data-cmd="${i}">
+      <i class="fas ${it.icon}"></i>
+      <span>${esc(it.title)}</span>
+    </div>`).join('');
+  $$('#cmdResults .cmd-item').forEach(el=>{
+    el.onclick=()=>items[parseInt(el.dataset.cmd,10)].action();
+  });
+}
+function navigateCmd(dir){
+  if(!cmdItems.length) return;
+  cmdSelected=(cmdSelected+dir+cmdItems.length)%cmdItems.length;
+  $$('#cmdResults .cmd-item').forEach((el,i)=>el.classList.toggle('sel', i===cmdSelected));
+  const sel=$('#cmdResults .cmd-item.sel');
+  if(sel) sel.scrollIntoView({block:'nearest'});
+}
+function runCmd(){ if(cmdItems[cmdSelected]) cmdItems[cmdSelected].action(); }
+
+/* ============ GLOBAL DEBUG API ============ */
+window.CinemaOS = {
+  openProfile: openProfileModal,
+  getState: function(){ return state; },
+  goToPage: goToPage
+};
+
+/* ============ INIT ============ */
+function init(){
+  initTheme();
+  initSplash();
+  initNav();
+  initPosterModal();
+
+  const gs=$('#globalSearch');
+  if(gs) gs.addEventListener('input', debounce((e)=>{
+    const q=e.target.value;
+    state.filters.search=q;
+    state.page=1;
+    if(currentPage!=='library') goToPage('library');
+    else renderLibrary();
+  },250));
+
+  const ub=$('#undoBtn'); if(ub) ub.onclick=undo;
+  const rb=$('#redoBtn'); if(rb) rb.onclick=redo;
+
+  const cb=$('#cinemaBtn'); if(cb) cb.onclick=toggleCinema;
+  const cc=$('#cinemaClose'); if(cc) cc.onclick=()=>$('#cinemaOverlay').classList.remove('active');
+  const co=$('#cinemaOverlay'); if(co) co.addEventListener('click',e=>{ if(e.target===co) co.classList.remove('active'); });
+
+  document.addEventListener('keydown', (e)=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); openCmdPalette(); return; }
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){ e.preventDefault(); if(e.shiftKey) redo(); else undo(); return; }
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='y'){ e.preventDefault(); redo(); return; }
+    if(e.key==='Escape'){ closeAllModals(); closeCmdPalette(); $('#cinemaOverlay').classList.remove('active'); }
+  });
+
+  $$('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+
+  $$('.modal').forEach(modal=>{
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(modal.id); });
+  });
+
+  const ci=$('#cmdInput');
+  if(ci){
+    ci.addEventListener('input',(e)=>renderCmdResults(e.target.value));
+    ci.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter'){ e.preventDefault(); runCmd(); }
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); navigateCmd(e.key==='ArrowDown'?1:-1); }
+    });
+  }
+  const cp=$('#cmdPalette');
+  if(cp) cp.addEventListener('click',(e)=>{ if(e.target===cp) closeCmdPalette(); });
+
+  const profileRow=$('#profileRow');
+  if(profileRow) profileRow.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openProfileModal(); }
+  });
+
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    while(t && t!==document){
+      if(t.id==='profileRow'){ e.preventDefault(); openProfileModal(); return; }
+      t=t.parentElement;
+    }
+  });
+
+  const qa=$('#quickAddBtn'); if(qa) qa.onclick=()=>{
+    goToPage('library');
+    setTimeout(()=>{ const f=$('#fTitle'); if(f){ f.focus(); f.scrollIntoView({block:'center'}); } },200);
+  };
+
+  const af=$('#addForm');
+  if(af) af.addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const title=$('#fTitle').value.trim();
+    if(!title){ toast('عنوان لازم است','warn'); return; }
+    const type=$('#fType').value;
+    const year=$('#fYear').value.trim();
+    const genres=$('#fGenres').value.split(',').map(s=>s.trim()).filter(Boolean);
+    mutate(()=>{
+      profile().movies.push(normalizeMovie({title,type,year,genres,status:'plan',addedAt:Date.now()}, movies().length));
+    });
+    $('#addForm').reset();
+    toast('اضافه شد');
+    renderLibrary(); updateCounts();
+  });
+
+  const tsb=$('#tmdbSearchBtn'); if(tsb) tsb.onclick=()=>tmdbSearch($('#tmdbQuery').value,'library');
+  const tq=$('#tmdbQuery'); if(tq) tq.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); tmdbSearch(e.target.value,'library'); }});
+
+  const fs=$('#filterSearch');
+  if(fs) fs.addEventListener('input', debounce((e)=>{
+    state.filters.search=e.target.value;
+    state.page=1;
+    renderLibrary();
+  },250));
+  const ss=$('#sortSelect');
+  if(ss) ss.addEventListener('change',(e)=>{
+    state.filters.sort=e.target.value;
+    state.page=1;
+    renderLibrary();
+  });
+  $$('#statusPills .pill').forEach(p=>p.addEventListener('click',()=>{
+    state.filters.status=p.dataset.status;
+    state.page=1;
+    renderLibrary();
+  }));
+  $$('#typePills .pill').forEach(p=>p.addEventListener('click',()=>{
+    state.filters.type=p.dataset.type;
+    state.page=1;
+    renderLibrary();
+  }));
+
+  renderCurrentPage();
+  updateCounts();
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+</script>
+</body>
+</html>

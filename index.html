@@ -165,18 +165,36 @@ img{max-width:100%}
 .sel option{background:var(--panel);color:var(--white)}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 
-.tmdb-panel{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;margin-bottom:12px}
-.tmdb-panel h3{font-size:11px;color:var(--gold);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.tmdb-panel{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.04)}
+.tmdb-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.tmdb-panel h3{font-size:12px;color:var(--gold);margin:0;display:flex;align-items:center;gap:7px}
+.tmdb-powered{font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 5px}
+.tmdb-hint{font-size:9px;line-height:1.7;color:var(--muted);margin:0 0 10px}
 .tmdb-search-row{display:flex;gap:6px}
 .tmdb-search-row input{flex:1;min-width:0}
-#tmdbResults{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-top:9px;max-height:340px;overflow-y:auto}
-.tmdb-result{background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s,transform .15s}
-.tmdb-result:hover{border-color:var(--accent);transform:translateY(-2px)}
-.tmdb-result img{width:100%;height:160px;object-fit:cover;background:var(--bg)}
-.tmdb-result-body{padding:7px;display:flex;flex-direction:column;gap:3px;flex:1}
-.tmdb-result-title{font-size:10px;font-weight:800;line-height:1.4}
-.tmdb-result-meta{font-size:9px;color:var(--muted)}
-.tmdb-result-btn{margin-top:auto;font-size:9px;padding:5px;text-align:center;background:var(--accent);color:var(--bg);border-radius:5px;font-weight:800}
+.tmdb-search-row .btn{flex:0 0 auto}
+.tmdb-search-options{display:flex;align-items:center;gap:6px;margin-top:7px}
+.tmdb-search-options label{font-size:9px;color:var(--muted);white-space:nowrap}
+.tmdb-search-options .sel{padding:6px 8px;font-size:10px}
+.tmdb-search-options .sel{width:auto;min-width:74px;flex:1}
+.tmdb-search-status{min-height:18px;margin-top:8px;font-size:9px;color:var(--muted)}
+.tmdb-search-status:empty{display:none}
+.tmdb-search-status.error{color:#fca5a5}
+.tmdb-search-status.success{color:#86efac}
+#tmdbResults{display:grid;gap:7px;margin-top:8px;max-height:460px;overflow-y:auto;overscroll-behavior:contain}
+.tmdb-result{display:grid;grid-template-columns:50px minmax(0,1fr);gap:9px;padding:7px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);transition:border-color .15s,background .15s}
+.tmdb-result:hover{border-color:var(--accent)}
+.tmdb-result-poster{width:50px;height:74px;border-radius:7px;object-fit:cover;background:var(--bg)}
+.tmdb-result-body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.tmdb-result-title{font-size:10px;font-weight:800;line-height:1.5}
+.tmdb-result-original{font-size:8px;color:var(--muted);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmdb-result-meta{font-size:9px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.tmdb-result-overview{font-size:8px;color:var(--muted);line-height:1.6;margin:1px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tmdb-result-btn{align-self:flex-start;margin-top:auto;font-size:9px;padding:5px 9px;text-align:center;background:var(--accent);color:var(--bg);border:0;border-radius:7px;font-weight:800}
+.tmdb-result-btn:disabled{background:var(--panel);color:var(--muted);cursor:default}
+.tmdb-result.is-added{opacity:.72}
+.tmdb-results-empty{padding:18px 10px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:10px;line-height:1.8}
+.tmdb-results-empty i{display:block;color:var(--accent);font-size:18px;margin-bottom:5px}
 
 .filter-bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 .filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
@@ -709,13 +727,28 @@ body.grain{
         </div>
         <div class="lib-layout">
           <div class="lib-side">
-            <div class="tmdb-panel">
-              <h3><i class="fas fa-cloud-arrow-down"></i> جستجو در TMDB</h3>
-              <div class="tmdb-search-row">
-                <input class="inp" id="tmdbQuery" placeholder="نام فیلم..." dir="ltr">
-                <button class="btn btn-gold btn-sm" id="tmdbSearchBtn"><i class="fas fa-search"></i></button>
+            <div class="tmdb-panel" id="tmdbPanel">
+              <div class="tmdb-heading"><h3><i class="fas fa-globe"></i> جستجوی آنلاین</h3><span class="tmdb-powered">TMDB</span></div>
+              <p class="tmdb-hint">نام فارسی یا انگلیسی فیلم و سریال را بنویس؛ برای جستجوی دقیق‌تر فیلتر نوع را انتخاب کن.</p>
+              <form class="tmdb-search-row" id="tmdbSearchForm" role="search">
+                <input class="inp" id="tmdbQuery" type="search" maxlength="100" placeholder="مثلاً Inception یا میان‌ستاره‌ای" dir="auto" autocomplete="off" aria-label="نام فیلم یا سریال">
+                <button class="btn btn-gold btn-sm" id="tmdbSearchBtn" type="submit"><i class="fas fa-search"></i><span>جستجو</span></button>
+              </form>
+              <div class="tmdb-search-options">
+                <label for="tmdbMediaType">نوع</label>
+                <select class="sel" id="tmdbMediaType" aria-label="نوع نتیجه">
+                  <option value="all">همه</option>
+                  <option value="movie">فیلم</option>
+                  <option value="tv">سریال</option>
+                </select>
+                <label for="tmdbLanguage">زبان نتیجه</label>
+                <select class="sel" id="tmdbLanguage" aria-label="زبان نتیجه">
+                  <option value="fa-IR">فارسی</option>
+                  <option value="en-US">English</option>
+                </select>
               </div>
-              <div id="tmdbResults"></div>
+              <div class="tmdb-search-status" id="tmdbSearchStatus" role="status" aria-live="polite"></div>
+              <div id="tmdbResults"><div class="tmdb-results-empty"><i class="fas fa-magnifying-glass"></i>برای شروع، نام یک فیلم یا سریال را جستجو کن.</div></div>
             </div>
             <div class="form-panel">
               <h3><i class="fas fa-plus-circle"></i> افزودن سریع</h3>
@@ -2466,6 +2499,36 @@ function downloadFile(filename,content,mime){
   setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); },100);
 }
 
+function initTmdbSearch(){
+  const form=$('#tmdbSearchForm');
+  const input=$('#tmdbQuery');
+  const results=$('#tmdbResults');
+  if(!form||!input||!results) return;
+  const runSearch=()=>tmdbSearch(input.value,'library');
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    runSearch();
+  });
+  input.addEventListener('input',debounce(()=>{
+    const query=input.value.trim();
+    if(query.length<2){
+      const request=tmdbRequests.get('library');
+      if(request){ request.abort(); tmdbRequests.delete('library'); }
+      setTmdbSearchBusy(false);
+      setTmdbStatus('library',query?'برای جستجو دست‌کم دو نویسه وارد کن.':'');
+      results.innerHTML=tmdbEmptyState('fa-magnifying-glass','نام فیلم یا سریال را بنویس');
+      return;
+    }
+    runSearch();
+  },450));
+  ['#tmdbMediaType','#tmdbLanguage'].forEach(selector=>{
+    const control=$(selector);
+    if(control) control.addEventListener('change',()=>{
+      if(input.value.trim().length>=2) runSearch();
+    });
+  });
+}
+
 /* ============ SETTINGS ============ */
 function renderSettings(){
   const ct=state.settings.customTheme||{};
@@ -2676,85 +2739,192 @@ function openProfileModal(editProfileId){
 }
 
 /* ============ TMDB ============ */
-let tmdbAbortController=null;
-async function tmdbSearch(query, context){
+const tmdbRequests=new Map();
+const tmdbResultsByContext=new Map();
+function setTmdbStatus(context,message,type=''){
+  const status=context==='poster'?$('#pmStatus'):$('#tmdbSearchStatus');
+  if(!status) return;
+  status.textContent=message;
+  status.classList.toggle('error',type==='error');
+  status.classList.toggle('success',type==='success');
+}
+function tmdbEmptyState(icon,title,description=''){
+  return `<div class="tmdb-results-empty"><i class="fas ${icon}"></i><b>${esc(title)}</b>${description?`<br>${esc(description)}`:''}</div>`;
+}
+function tmdbSearchSettings(context){
+  if(context==='poster') return {mediaType:'all',language:'fa-IR'};
+  return {
+    mediaType:$('#tmdbMediaType')?.value||'all',
+    language:$('#tmdbLanguage')?.value||'fa-IR'
+  };
+}
+function setTmdbSearchBusy(busy){
+  const button=$('#tmdbSearchBtn');
+  if(!button) return;
+  button.disabled=busy;
+  button.innerHTML=busy?'<i class="fas fa-spinner fa-spin"></i><span>در حال جستجو</span>':'<i class="fas fa-search"></i><span>جستجو</span>';
+}
+async function tmdbSearch(query, context, options={}){
   query=String(query||'').trim();
-  if(!query){ toast('نام فیلم را وارد کنید','warn'); return; }
-  const key=state.settings.tmdbKey;
-  const statusEl=context==='poster'?$('#pmStatus'):null;
-  if(!key){
-    if(statusEl) statusEl.textContent='کلید TMDB در تنظیمات وارد کنید';
-    toast('کلید TMDB لازم است','warn');
+  const container=context==='poster'?$('#pmResults'):$('#tmdbResults');
+  const previous=tmdbRequests.get(context);
+  if(previous){
+    previous.abort();
+    tmdbRequests.delete(context);
+    if(context==='library') setTmdbSearchBusy(false);
+  }
+  if(!query){
+    if(container) container.innerHTML=tmdbEmptyState('fa-magnifying-glass','نام فیلم یا سریال را بنویسید');
+    setTmdbStatus(context,'');
     return;
   }
-  if(statusEl) statusEl.textContent='جستجو...';
+  const key=state.settings.tmdbKey;
+  if(!key){
+    setTmdbStatus(context,'برای جستجو، کلید TMDB را در تنظیمات وارد کنید.','error');
+    if(container) container.innerHTML=tmdbEmptyState('fa-key','کلید TMDB تنظیم نشده','از بخش تنظیمات، کلید API را ذخیره کنید.');
+    return;
+  }
+  const settings={...tmdbSearchSettings(context),...options};
+  const mediaType=['all','movie','tv'].includes(settings.mediaType)?settings.mediaType:'all';
+  const language=['fa-IR','en-US'].includes(settings.language)?settings.language:'fa-IR';
+  const controller=new AbortController();
+  tmdbRequests.set(context,controller);
+  if(context==='library') setTmdbSearchBusy(true);
+  setTmdbStatus(context,'در حال جستجو…');
+  if(container) container.innerHTML=tmdbEmptyState('fa-spinner fa-spin','دارم می‌گردم…');
   try{
-    if(tmdbAbortController) tmdbAbortController.abort();
-    tmdbAbortController=new AbortController();
-    const url=`https://api.themoviedb.org/3/search/multi?api_key=${encodeURIComponent(key)}&language=fa-IR&query=${encodeURIComponent(query)}&include_adult=false`;
-    const res=await fetch(url,{signal:tmdbAbortController.signal});
-    if(!res.ok) throw new Error('HTTP '+res.status);
+    const endpoint=mediaType==='all'?'multi':mediaType;
+    const params=new URLSearchParams({
+      api_key:key,
+      language,
+      query,
+      include_adult:'false',
+      page:'1'
+    });
+    const res=await fetch(`https://api.themoviedb.org/3/search/${endpoint}?${params}`,{
+      signal:controller.signal,
+      headers:{Accept:'application/json'}
+    });
+    if(!res.ok){
+      const error=new Error('TMDB returned HTTP '+res.status);
+      error.status=res.status;
+      throw error;
+    }
     const data=await res.json();
-    const results=(data.results||[]).filter(r=>r.media_type==='movie'||r.media_type==='tv').slice(0,12);
+    const results=(Array.isArray(data.results)?data.results:[])
+      .filter(r=>r&&Number.isFinite(Number(r.id))&&(mediaType!=='all'||r.media_type==='movie'||r.media_type==='tv'))
+      .slice(0,12)
+      .map(r=>({...r,media_type:r.media_type||mediaType}));
     if(!results.length){
-      if(statusEl) statusEl.textContent='نتیجه‌ای یافت نشد';
-      const cont=context==='poster'?$('#pmResults'):$('#tmdbResults');
-      if(cont) cont.innerHTML='<div class="empty" style="grid-column:1/-1">نتیجه‌ای نیست</div>';
+      setTmdbStatus(context,'چیزی پیدا نشد؛ املای نام یا فیلتر نوع را تغییر بده.');
+      if(container) container.innerHTML=tmdbEmptyState('fa-film','نتیجه‌ای پیدا نشد','نام دیگری امتحان کن یا نوع جستجو را روی «همه» بگذار.');
       return;
     }
-    if(statusEl) statusEl.textContent=results.length+' نتیجه';
-    renderTmdbResults(results, context);
-  }catch(e){
-    if(e.name==='AbortError') return;
-    console.error('TMDB error:',e);
-    if(statusEl) statusEl.textContent='خطا در جستجو';
-    toast('خطا در جستجوی TMDB','error');
+    setTmdbStatus(context,`${fa(data.total_results||results.length)} نتیجه پیدا شد`);
+    renderTmdbResults(results,context);
+  }catch(error){
+    if(error.name==='AbortError') return;
+    console.error('TMDB search failed:',error);
+    const message=error.status===401||error.status===403
+      ?'کلید TMDB معتبر نیست؛ مقدار API Key را در تنظیمات بررسی کن.'
+      :error.status===429
+        ?'تعداد درخواست‌ها زیاد شده؛ کمی بعد دوباره امتحان کن.'
+        :'اتصال به TMDB برقرار نشد؛ اینترنت و کلید API را بررسی کن.';
+    setTmdbStatus(context,message,'error');
+    if(container) container.innerHTML=tmdbEmptyState('fa-triangle-exclamation','جستجو ناموفق بود',message);
+    toast('جستجوی آنلاین انجام نشد','error');
+  }finally{
+    if(tmdbRequests.get(context)===controller){
+      tmdbRequests.delete(context);
+      if(context==='library') setTmdbSearchBusy(false);
+    }
   }
 }
 function renderTmdbResults(results, context){
   const container=context==='poster'?$('#pmResults'):$('#tmdbResults');
   if(!container) return;
-  container.innerHTML=results.map(r=>{
-    const title=r.title||r.name||'بدون عنوان';
-    const year=(r.release_date||r.first_air_date||'').slice(0,4);
-    const poster=r.poster_path?'https://image.tmdb.org/t/p/w342'+r.poster_path:placeholder(title);
-    const info=JSON.stringify({title,year,poster,id:r.id,type:r.media_type,overview:(r.overview||'').slice(0,200)}).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
-    return `<div class="tmdb-result" data-tmdb="${info}">
-      <img src="${esc(poster)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+  const cache=new Map();
+  const currentMovies=context==='poster'?[]:movies();
+  container.innerHTML=results.map(result=>{
+    const isSeries=result.media_type==='tv';
+    const title=String(result.title||result.name||'بدون عنوان');
+    const originalTitle=String(result.original_title||result.original_name||'');
+    const releaseDate=String(result.release_date||result.first_air_date||'');
+    const year=releaseDate.slice(0,4);
+    const poster=result.poster_path?'https://image.tmdb.org/t/p/w342'+result.poster_path:placeholder(title);
+    const info={
+      id:String(result.id),
+      title,
+      originalTitle,
+      year,
+      releaseDate,
+      type:isSeries?'series':'movie',
+      mediaType:result.media_type,
+      poster,
+      overview:String(result.overview||'').slice(0,500),
+      rating:Math.max(0,Math.min(5,(Number(result.vote_average)||0)/2))
+    };
+    cache.set(info.id,info);
+    const duplicate=context==='poster'?false:currentMovies.some(movie=>
+      (movie.tmdbId&&String(movie.tmdbId)===info.id)
+      ||(movie.type===info.type&&movie.title.toLocaleLowerCase()===title.toLocaleLowerCase()&&(!year||movie.year===year))
+    );
+    if(context==='poster'){
+      return `<button type="button" class="poster-choice" data-tmdb-result="${esc(info.id)}" title="انتخاب پوستر ${esc(title)}">
+        <img src="${esc(poster)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
+        <span>${esc(title)}</span>
+      </button>`;
+    }
+    return `<article class="tmdb-result ${duplicate?'is-added':''}">
+      <img class="tmdb-result-poster" src="${esc(poster)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.cosPlaceholder('پوستر')">
       <div class="tmdb-result-body">
         <div class="tmdb-result-title">${esc(title)}</div>
-        <div class="tmdb-result-meta">${esc(year)} · ${r.media_type==='tv'?'سریال':'فیلم'}</div>
-        <div class="tmdb-result-btn">${context==='poster'?'انتخاب پوستر':'افزودن'}</div>
+        ${originalTitle&&originalTitle!==title?`<div class="tmdb-result-original">${esc(originalTitle)}</div>`:''}
+        <div class="tmdb-result-meta"><span>${esc(year||'سال نامشخص')}</span><span>${isSeries?'سریال':'فیلم'}</span>${info.rating?`<span>★ ${info.rating.toFixed(1)}</span>`:''}</div>
+        ${info.overview?`<p class="tmdb-result-overview">${esc(info.overview)}</p>`:''}
+        <button type="button" class="tmdb-result-btn" data-tmdb-result="${esc(info.id)}" data-tmdb-add ${duplicate?'disabled':''}>${duplicate?'در آرشیو شماست':'افزودن به آرشیو'}</button>
       </div>
-    </div>`;
+    </article>`;
   }).join('');
-  container.querySelectorAll('.tmdb-result').forEach(el=>{
-    el.addEventListener('click',()=>{
-      try{
-        const info=JSON.parse(el.dataset.tmdb.replace(/&quot;/g,'"').replace(/&#39;/g,"'"));
-        if(context==='poster'){
-          const m=movies().find(x=>x.id===pmMovieId);
-          if(m){ mutate(()=>{ m.poster=info.poster; }); $('#pmPreview').src=info.poster; $('#pmStatus').textContent='پوستر اعمال شد'; }
-        } else {
-          addMovieFromTmdb(info);
-        }
-      }catch(e){ console.error(e); }
-    });
-  });
+  tmdbResultsByContext.set(context,cache);
+  container.onclick=event=>{
+    const button=event.target.closest('[data-tmdb-result]');
+    if(!button||button.disabled) return;
+    const info=tmdbResultsByContext.get(context)?.get(button.dataset.tmdbResult);
+    if(!info) return;
+    if(context==='poster'){
+      const movie=movies().find(item=>item.id===pmMovieId);
+      if(!movie) return;
+      mutate(()=>{ movie.poster=info.poster; });
+      $('#pmPreview').src=info.poster;
+      setTmdbStatus(context,'پوستر انتخاب و ذخیره شد.','success');
+    }else if(addMovieFromTmdb(info)){
+      button.disabled=true;
+      button.textContent='در آرشیو شماست';
+      button.closest('.tmdb-result')?.classList.add('is-added');
+    }
+  };
 }
 function addMovieFromTmdb(info){
-  const exists=movies().find(m=>m.title.toLowerCase()===info.title.toLowerCase()&&m.year===info.year);
-  if(exists){ toast('قبلاً اضافه شده','warn'); return; }
-  mutate(()=>{
+  const exists=movies().find(movie=>
+    (movie.tmdbId&&String(movie.tmdbId)===String(info.id))
+    ||(movie.type===info.type&&movie.title.toLocaleLowerCase()===info.title.toLocaleLowerCase()&&(!info.year||movie.year===info.year))
+  );
+  if(exists){ toast('این عنوان از قبل در آرشیو است','warn'); return false; }
+  const saved=mutate(()=>{
     profile().movies.push(normalizeMovie({
       title:info.title, year:info.year,
-      type:info.type==='tv'?'series':'movie',
+      type:info.type==='tv'||info.type==='series'?'series':'movie',
+      tmdbId:String(info.id),originalTitle:info.originalTitle||'',
+      releaseDate:info.releaseDate||'',rating:info.rating||0,
       poster:info.poster, overview:info.overview,
       status:'plan', addedAt:Date.now()
     }, movies().length));
   });
+  if(!saved) return false;
   toast('اضافه شد');
   renderCurrentPage(); updateCounts();
+  return true;
 }
 
 /* ============ CONFETTI ============ */
@@ -2853,6 +3023,7 @@ async function init(){
   initTheme();
   initSplash();
   initPosterModal();
+  initTmdbSearch();
 
   const gs=$('#globalSearch');
   if(gs) gs.addEventListener('input', debounce((e)=>{
@@ -2927,9 +3098,6 @@ async function init(){
     toast('اضافه شد');
     renderLibrary(); updateCounts();
   });
-
-  const tsb=$('#tmdbSearchBtn'); if(tsb) tsb.onclick=()=>tmdbSearch($('#tmdbQuery').value,'library');
-  const tq=$('#tmdbQuery'); if(tq) tq.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); tmdbSearch(e.target.value,'library'); }});
 
   const fs=$('#filterSearch');
   if(fs) fs.addEventListener('input', debounce((e)=>{

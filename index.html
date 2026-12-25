@@ -170,6 +170,8 @@ img{max-width:100%}
 .tmdb-panel h3{font-size:12px;color:var(--gold);margin:0;display:flex;align-items:center;gap:7px}
 .tmdb-powered{font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 5px}
 .tmdb-hint{font-size:9px;line-height:1.7;color:var(--muted);margin:0 0 10px}
+.link-btn{border:0;padding:0;background:none;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+#tmdbResults>[data-tmdb-settings]{display:flex;margin:8px auto 0}
 .tmdb-search-row{display:flex;gap:6px}
 .tmdb-search-row input{flex:1;min-width:0}
 .tmdb-search-row .btn{flex:0 0 auto}
@@ -745,7 +747,7 @@ body.grain{
           <div class="lib-side">
             <div class="tmdb-panel" id="tmdbPanel">
               <div class="tmdb-heading"><h3><i class="fas fa-globe"></i> جستجوی آنلاین</h3><span class="tmdb-powered">TMDB</span></div>
-              <p class="tmdb-hint">نام فارسی یا انگلیسی فیلم و سریال را بنویس؛ برای جستجوی دقیق‌تر فیلتر نوع را انتخاب کن.</p>
+              <p class="tmdb-hint">نام فارسی یا انگلیسی فیلم و سریال را بنویس؛ برای جستجو، API Key (v3 auth) را یک‌بار از <button type="button" class="link-btn" data-tmdb-settings>تنظیمات</button> وارد کن.</p>
               <form class="tmdb-search-row" id="tmdbSearchForm" role="search">
                 <input class="inp" id="tmdbQuery" type="search" maxlength="100" placeholder="مثلاً Inception یا میان‌ستاره‌ای" dir="auto" autocomplete="off" aria-label="نام فیلم یا سریال">
                 <button class="btn btn-gold btn-sm" id="tmdbSearchBtn" type="submit"><i class="fas fa-search"></i><span>جستجو</span></button>
@@ -2638,6 +2640,12 @@ function initTmdbSearch(){
   const results=$('#tmdbResults');
   if(!form||!input||!results) return;
   const runSearch=()=>tmdbSearch(input.value,'library');
+  $('#tmdbPanel')?.addEventListener('click',event=>{
+    if(event.target.closest('[data-tmdb-settings]')){
+      goToPage('settings');
+      setTimeout(()=>$('#setTmdbKey')?.focus(),0);
+    }
+  });
   form.addEventListener('submit',event=>{
     event.preventDefault();
     runSearch();
@@ -2669,7 +2677,7 @@ function renderSettings(){
     <div class="tool-card">
       <div class="tool-icon"><i class="fas fa-key"></i></div>
       <h3>کلید TMDB API</h3>
-      <p>برای جستجوی فیلم‌ها. رایگان از themoviedb.org — ثبت‌نام کنید و API Key (v3 auth) بگیرید.</p>
+      <p>برای جستجوی آنلاین لازم است. از حساب <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">TMDB</a>، «API Key (v3 auth)» را بگیر؛ Read Access Token در این قسمت کار نمی‌کند. کلید فقط در همین مرورگر ذخیره می‌شود.</p>
       <input class="inp" id="setTmdbKey" dir="ltr" placeholder="API key..." value="${esc(state.settings.tmdbKey||'')}">
       <button class="btn btn-gold" id="saveTmdbKey"><i class="fas fa-check"></i> ذخیره</button>
     </div>
@@ -2712,8 +2720,16 @@ function renderSettings(){
       <p>CINEMA OS v3.2 — آرشیو شخصی فیلم و سریال. داده‌ها در مرورگر شما ذخیره می‌شود.</p>
     </div>`;
   $('#saveTmdbKey').onclick=()=>{
-    mutate(()=>{ state.settings.tmdbKey=$('#setTmdbKey').value.trim(); });
-    toast('ذخیره شد');
+    const key=$('#setTmdbKey').value.trim();
+    if(!mutate(()=>{ state.settings.tmdbKey=key; })) return;
+    if(key&&$('#tmdbQuery')?.value.trim()){
+      const query=$('#tmdbQuery').value.trim();
+      goToPage('library');
+      tmdbSearch(query,'library');
+      toast('کلید ذخیره شد؛ در حال بررسی با جستجو…');
+    }else{
+      toast(key?'کلید ذخیره شد؛ حالا از آرشیو یک عنوان جستجو کن.':'کلید TMDB پاک شد.');
+    }
   };
   $('#setSound').onchange=(e)=>{ mutate(()=>{ state.settings.sound=e.target.checked; }); };
   $('#applyCt').onclick=()=>{
@@ -2914,7 +2930,8 @@ async function tmdbSearch(query, context, options={}){
   const key=state.settings.tmdbKey;
   if(!key){
     setTmdbStatus(context,'برای جستجو، کلید TMDB را در تنظیمات وارد کنید.','error');
-    if(container) container.innerHTML=tmdbEmptyState('fa-key','کلید TMDB تنظیم نشده','از بخش تنظیمات، کلید API را ذخیره کنید.');
+    if(container) container.innerHTML=tmdbEmptyState('fa-key','کلید TMDB تنظیم نشده','برای دریافت نتیجه، کلید API (v3 auth) را در تنظیمات وارد کن.')
+      +'<button type="button" class="btn btn-gold btn-sm" data-tmdb-settings>رفتن به تنظیمات کلید</button>';
     return;
   }
   const settings={...tmdbSearchSettings(context),...options};
@@ -2938,12 +2955,13 @@ async function tmdbSearch(query, context, options={}){
       signal:controller.signal,
       headers:{Accept:'application/json'}
     });
+    const data=await res.json();
     if(!res.ok){
       const error=new Error('TMDB returned HTTP '+res.status);
       error.status=res.status;
+      error.apiMessage=typeof data.status_message==='string'?data.status_message:'';
       throw error;
     }
-    const data=await res.json();
     const results=(Array.isArray(data.results)?data.results:[])
       .filter(r=>r&&Number.isFinite(Number(r.id))&&(mediaType!=='all'||r.media_type==='movie'||r.media_type==='tv'))
       .slice(0,12)
@@ -2958,11 +2976,15 @@ async function tmdbSearch(query, context, options={}){
   }catch(error){
     if(error.name==='AbortError') return;
     console.error('TMDB search failed:',error);
-    const message=error.status===401||error.status===403
-      ?'کلید TMDB معتبر نیست؛ مقدار API Key را در تنظیمات بررسی کن.'
+    const message=error.status===401
+      ?'TMDB کلید را نپذیرفت؛ مطمئن شو API Key (v3 auth) را وارد کرده‌ای، نه Read Access Token.'
+      :error.status===403
+        ?'دسترسی این کلید رد شد؛ وضعیت درخواست API و محدودیت‌های کلید را در حساب TMDB بررسی کن.'
       :error.status===429
         ?'تعداد درخواست‌ها زیاد شده؛ کمی بعد دوباره امتحان کن.'
-        :'اتصال به TMDB برقرار نشد؛ اینترنت و کلید API را بررسی کن.';
+        :error.status
+          ?`TMDB پاسخ خطا داد (HTTP ${error.status})${error.apiMessage?`: ${error.apiMessage}`:''}`
+          :'به TMDB وصل نشدم؛ اینترنت را بررسی کن و سایت را با HTTPS یا localhost باز کن، نه با آدرس file://.';
     setTmdbStatus(context,message,'error');
     if(container) container.innerHTML=tmdbEmptyState('fa-triangle-exclamation','جستجو ناموفق بود',message);
     toast('جستجوی آنلاین انجام نشد','error');

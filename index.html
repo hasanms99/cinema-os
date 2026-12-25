@@ -170,8 +170,6 @@ img{max-width:100%}
 .tmdb-panel h3{font-size:12px;color:var(--gold);margin:0;display:flex;align-items:center;gap:7px}
 .tmdb-powered{font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 5px}
 .tmdb-hint{font-size:9px;line-height:1.7;color:var(--muted);margin:0 0 10px}
-.link-btn{border:0;padding:0;background:none;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
-#tmdbResults>[data-tmdb-settings]{display:flex;margin:8px auto 0}
 .tmdb-search-row{display:flex;gap:6px}
 .tmdb-search-row input{flex:1;min-width:0}
 .tmdb-search-row .btn{flex:0 0 auto}
@@ -747,7 +745,7 @@ body.grain{
           <div class="lib-side">
             <div class="tmdb-panel" id="tmdbPanel">
               <div class="tmdb-heading"><h3><i class="fas fa-globe"></i> جستجوی آنلاین</h3><span class="tmdb-powered">TMDB</span></div>
-              <p class="tmdb-hint">نام فارسی یا انگلیسی فیلم و سریال را بنویس؛ برای جستجو، API Key (v3 auth) را یک‌بار از <button type="button" class="link-btn" data-tmdb-settings>تنظیمات</button> وارد کن.</p>
+              <p class="tmdb-hint">نام فارسی یا انگلیسی فیلم و سریال را بنویس؛ جست‌وجو از طریق سرویس امن مشترک انجام می‌شود و لازم نیست روی هر دستگاه کلیدی وارد کنی.</p>
               <form class="tmdb-search-row" id="tmdbSearchForm" role="search">
                 <input class="inp" id="tmdbQuery" type="search" maxlength="100" placeholder="مثلاً Inception یا میان‌ستاره‌ای" dir="auto" autocomplete="off" aria-label="نام فیلم یا سریال">
                 <button class="btn btn-gold btn-sm" id="tmdbSearchBtn" type="submit"><i class="fas fa-search"></i><span>جستجو</span></button>
@@ -1002,6 +1000,7 @@ const THEME_KEY='cinemaOS_theme_v32';
 const SHARED_DB_URL='https://gvbqsmqttknrouqdopch.supabase.co';
 const SHARED_DB_KEY='sb_publishable_k_mfZe0xTqAm9XHMBNW5gw_8Hr1XvlB';
 const SHARED_DB_TABLE='shared_profiles';
+const TMDB_FUNCTION_URL=SHARED_DB_URL.replace(/\/+$/,'')+'/functions/v1/tmdb-search';
 const THEMES=['navy','blue','purple','crimson','teal','graphite','yellow','green','rose','light'];
 const STATUS_L={plan:'در برنامه',downloaded:'دانلود شده',watching:'در حال تماشا',completed:'تماشا شده'};
 const TYPE_L={movie:'فیلم',series:'سریال'};
@@ -1019,7 +1018,7 @@ function defaultState(){
   return {
     profiles:{default:defaultProfile('پروفایل اصلی')},
     currentProfile:'default',
-    settings:{tmdbKey:'', sound:true, grain:false, customTheme:null},
+    settings:{sound:true, grain:false, customTheme:null},
     filters:{status:'all',type:'all',search:'',sort:'newest'},
     page:1,
     discovery:{status:'any',type:'any',year:'any'},
@@ -1102,7 +1101,11 @@ function normalizeState(data){
   if(!['newest','oldest','title','rating','year'].includes(filters.sort))filters.sort='newest';
   return {
     ...base,...data,profiles:cleanProfiles,currentProfile,
-    settings:Object.assign({},base.settings,data.settings||{},(!data.settings&&data.tmdbKey?{tmdbKey:String(data.tmdbKey)}:{})),
+    settings:(()=>{
+      const settings=Object.assign({},base.settings,data.settings||{});
+      delete settings.tmdbKey;
+      return settings;
+    })(),
     filters,discovery:Object.assign({},base.discovery,data.discovery||{}),
     page:Math.max(1,Number(data.page)||1)
   };
@@ -2640,12 +2643,6 @@ function initTmdbSearch(){
   const results=$('#tmdbResults');
   if(!form||!input||!results) return;
   const runSearch=()=>tmdbSearch(input.value,'library');
-  $('#tmdbPanel')?.addEventListener('click',event=>{
-    if(event.target.closest('[data-tmdb-settings]')){
-      goToPage('settings');
-      setTimeout(()=>$('#setTmdbKey')?.focus(),0);
-    }
-  });
   form.addEventListener('submit',event=>{
     event.preventDefault();
     runSearch();
@@ -2674,13 +2671,6 @@ function initTmdbSearch(){
 function renderSettings(){
   const ct=state.settings.customTheme||{};
   $('#settingsGrid').innerHTML=`
-    <div class="tool-card">
-      <div class="tool-icon"><i class="fas fa-key"></i></div>
-      <h3>کلید TMDB API</h3>
-      <p>برای جستجوی آنلاین لازم است. از حساب <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">TMDB</a>، «API Key (v3 auth)» را بگیر؛ Read Access Token در این قسمت کار نمی‌کند. کلید فقط در همین مرورگر ذخیره می‌شود.</p>
-      <input class="inp" id="setTmdbKey" dir="ltr" placeholder="API key..." value="${esc(state.settings.tmdbKey||'')}">
-      <button class="btn btn-gold" id="saveTmdbKey"><i class="fas fa-check"></i> ذخیره</button>
-    </div>
     <div class="tool-card">
       <div class="tool-icon"><i class="fas fa-volume-high"></i></div>
       <h3>صدا</h3>
@@ -2717,20 +2707,8 @@ function renderSettings(){
     <div class="tool-card">
       <div class="tool-icon"><i class="fas fa-circle-info"></i></div>
       <h3>درباره</h3>
-      <p>CINEMA OS v3.2 — آرشیو شخصی فیلم و سریال. داده‌ها در مرورگر شما ذخیره می‌شود.</p>
+      <p>CINEMA OS v3.2 — آرشیو فیلم و سریال با جستجوی TMDB و پروفایل‌های همگام‌شده.</p>
     </div>`;
-  $('#saveTmdbKey').onclick=()=>{
-    const key=$('#setTmdbKey').value.trim();
-    if(!mutate(()=>{ state.settings.tmdbKey=key; })) return;
-    if(key&&$('#tmdbQuery')?.value.trim()){
-      const query=$('#tmdbQuery').value.trim();
-      goToPage('library');
-      tmdbSearch(query,'library');
-      toast('کلید ذخیره شد؛ در حال بررسی با جستجو…');
-    }else{
-      toast(key?'کلید ذخیره شد؛ حالا از آرشیو یک عنوان جستجو کن.':'کلید TMDB پاک شد.');
-    }
-  };
   $('#setSound').onchange=(e)=>{ mutate(()=>{ state.settings.sound=e.target.checked; }); };
   $('#applyCt').onclick=()=>{
     mutate(()=>{
@@ -2900,6 +2878,29 @@ function setTmdbStatus(context,message,type=''){
 function tmdbEmptyState(icon,title,description=''){
   return `<div class="tmdb-results-empty"><i class="fas ${icon}"></i><b>${esc(title)}</b>${description?`<br>${esc(description)}`:''}</div>`;
 }
+async function callTmdbFunction(payload,signal){
+  if(!SHARED_DB_URL||!SHARED_DB_KEY) throw new Error('Shared TMDB search is not configured');
+  const response=await fetch(TMDB_FUNCTION_URL,{
+    method:'POST',
+    signal,
+    headers:{
+      apikey:SHARED_DB_KEY,
+      Authorization:'Bearer '+SHARED_DB_KEY,
+      'Content-Type':'application/json',
+      Accept:'application/json'
+    },
+    body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>null);
+  if(!response.ok){
+    const error=new Error(data&&typeof data.error==='string'?data.error:'TMDB search service returned HTTP '+response.status);
+    error.status=response.status;
+    error.code=data&&typeof data.code==='string'?data.code:'';
+    error.upstreamStatus=Number(data&&data.upstreamStatus)||0;
+    throw error;
+  }
+  return data;
+}
 function tmdbSearchSettings(context){
   if(context==='poster') return {mediaType:'all',language:'fa-IR'};
   return {
@@ -2927,11 +2928,9 @@ async function tmdbSearch(query, context, options={}){
     setTmdbStatus(context,'');
     return;
   }
-  const key=state.settings.tmdbKey;
-  if(!key){
-    setTmdbStatus(context,'برای جستجو، کلید TMDB را در تنظیمات وارد کنید.','error');
-    if(container) container.innerHTML=tmdbEmptyState('fa-key','کلید TMDB تنظیم نشده','برای دریافت نتیجه، کلید API (v3 auth) را در تنظیمات وارد کن.')
-      +'<button type="button" class="btn btn-gold btn-sm" data-tmdb-settings>رفتن به تنظیمات کلید</button>';
+  if(!TMDB_FUNCTION_URL||!SHARED_DB_KEY){
+    setTmdbStatus(context,'سرویس جستجوی آنلاین تنظیم نشده است.','error');
+    if(container) container.innerHTML=tmdbEmptyState('fa-triangle-exclamation','سرویس جستجو آماده نیست','مدیر سایت باید Supabase Edge Function مربوط به TMDB را تنظیم کند.');
     return;
   }
   const settings={...tmdbSearchSettings(context),...options};
@@ -2943,25 +2942,7 @@ async function tmdbSearch(query, context, options={}){
   setTmdbStatus(context,'در حال جستجو…');
   if(container) container.innerHTML=tmdbEmptyState('fa-spinner fa-spin','دارم می‌گردم…');
   try{
-    const endpoint=mediaType==='all'?'multi':mediaType;
-    const params=new URLSearchParams({
-      api_key:key,
-      language,
-      query,
-      include_adult:'false',
-      page:'1'
-    });
-    const res=await fetch(`https://api.themoviedb.org/3/search/${endpoint}?${params}`,{
-      signal:controller.signal,
-      headers:{Accept:'application/json'}
-    });
-    const data=await res.json();
-    if(!res.ok){
-      const error=new Error('TMDB returned HTTP '+res.status);
-      error.status=res.status;
-      error.apiMessage=typeof data.status_message==='string'?data.status_message:'';
-      throw error;
-    }
+    const data=await callTmdbFunction({action:'search',query,mediaType,language},controller.signal);
     const results=(Array.isArray(data.results)?data.results:[])
       .filter(r=>r&&Number.isFinite(Number(r.id))&&(mediaType!=='all'||r.media_type==='movie'||r.media_type==='tv'))
       .slice(0,12)
@@ -2976,15 +2957,19 @@ async function tmdbSearch(query, context, options={}){
   }catch(error){
     if(error.name==='AbortError') return;
     console.error('TMDB search failed:',error);
-    const message=error.status===401
-      ?'TMDB کلید را نپذیرفت؛ مطمئن شو API Key (v3 auth) را وارد کرده‌ای، نه Read Access Token.'
-      :error.status===403
-        ?'دسترسی این کلید رد شد؛ وضعیت درخواست API و محدودیت‌های کلید را در حساب TMDB بررسی کن.'
-      :error.status===429
+    const message=error.code==='tmdb_auth'
+      ?'سرویس TMDB کلید سمت سرور را نپذیرفت؛ مدیر سایت باید Secret کلید را بررسی کند.'
+      :error.code==='tmdb_not_configured'
+        ?'کلید TMDB سمت سرور تنظیم نشده است؛ مدیر سایت باید Secret با نام TMDB_API_KEY را در Supabase اضافه کند.'
+      :error.code==='tmdb_unavailable'
+        ?'سرویس TMDB فعلاً در دسترس نیست؛ کمی بعد دوباره امتحان کن.'
+      :error.status===404
+        ?'سرویس جست‌وجوی مشترک هنوز منتشر نشده است؛ مدیر سایت باید Edge Function را Deploy کند.'
+      :error.status===429||error.upstreamStatus===429
         ?'تعداد درخواست‌ها زیاد شده؛ کمی بعد دوباره امتحان کن.'
         :error.status
-          ?`TMDB پاسخ خطا داد (HTTP ${error.status})${error.apiMessage?`: ${error.apiMessage}`:''}`
-          :'به TMDB وصل نشدم؛ اینترنت را بررسی کن و سایت را با HTTPS یا localhost باز کن، نه با آدرس file://.';
+          ?`سرویس جستجو پاسخ خطا داد (HTTP ${error.status}).`
+          :'به سرویس جستجوی مشترک وصل نشدم؛ اتصال اینترنت را بررسی کن.';
     setTmdbStatus(context,message,'error');
     if(container) container.innerHTML=tmdbEmptyState('fa-triangle-exclamation','جستجو ناموفق بود',message);
     toast('جستجوی آنلاین انجام نشد','error');
@@ -3062,10 +3047,7 @@ function renderTmdbResults(results, context){
       let seriesDetailsUnavailable=false;
       if(info.type==='series'){
         try{
-          const params=new URLSearchParams({api_key:state.settings.tmdbKey,language:tmdbSearchSettings(context).language});
-          const response=await fetch(`https://api.themoviedb.org/3/tv/${encodeURIComponent(info.id)}?${params}`,{headers:{Accept:'application/json'}});
-          if(!response.ok) throw new Error('TMDB returned HTTP '+response.status);
-          const detail=await response.json();
+          const detail=await callTmdbFunction({action:'tv-details',id:info.id,language:tmdbSearchSettings(context).language});
           importInfo={...info,totalSeasons:Number(detail.number_of_seasons)||0,totalEpisodes:Number(detail.number_of_episodes)||0};
         }catch(error){
           console.error('TMDB series details failed:',error);
